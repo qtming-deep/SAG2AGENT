@@ -1,0 +1,18 @@
+[package]
+name = "sag2agent-retrieval"
+description = "BM25, SAG2 multi-hop retrieval, and evidence selection for SAG2Agent-MCP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sag2agent-core = { path = "../sag2agent-core" }
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

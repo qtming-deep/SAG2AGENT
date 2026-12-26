@@ -1,0 +1,511 @@
+{
+  "generated_at": "2026-12-25T11:20:06Z",
+  "binary": "target\\release\\sag2agent.exe",
+  "binary_bytes": 16382976,
+  "durations_ms": {
+    "F": 6527.1
+  },
+  "scenarios": {
+    "A_first_use": {
+      "ok": true,
+      "checks": {
+        "status_success": true,
+        "library_tokio": true,
+        "resolved_version_1_40_0": true,
+        "version_match_exact": true,
+        "freshness_verified": true,
+        "retrieval_mode_bm25": true,
+        "evidence_present": true,
+        "evidence_urls_match_version": true,
+        "single_snapshot": true,
+        "read_doc_ok": true,
+        "no_stray_stdout": true,
+        "tools_only_two": true,
+        "db_snapshot_created": true,
+        "db_source_recorded": true
+      },
+      "elapsed_ms": 3192.6,
+      "server_info": {
+        "name": "sag2agent",
+        "version": "0.1.0"
+      },
+      "tool_names": [
+        "query_docs",
+        "read_doc"
+      ],
+      "response": {
+        "status": "success",
+        "library": "tokio",
+        "resolved_version": "1.40.0",
+        "version_match": "exact",
+        "freshness": "verified",
+        "retrieval_mode": "bm25",
+        "evidence_count": 8,
+        "first_source_url": "https://docs.rs/tokio/1.40.0/tokio/task/struct.LocalSet.html",
+        "first_section": "Struct tokio::task::LocalSet > Implementations > impl LocalSet > pub fn block_on<F>(&self, rt: &Runtime, future: F) -> F::Output",
+        "snapshot_id": "snap_bb1c1ca744a1d6580e8df37a"
+      },
+      "read_doc": {
+        "status": "success",
+        "snapshot_id": "snap_bb1c1ca744a1d6580e8df37a",
+        "content_chars": 673
+      },
+      "database_bytes": 41533440
+    },
+    "B_repeat_use": {
+      "ok": true,
+      "checks": {
+        "all_success": true,
+        "same_snapshot_reused": true,
+        "snapshots_unchanged": true,
+        "source_not_revalidated": true,
+        "fast_hot_queries": true,
+        "freshness_verified": true
+      },
+      "latencies_ms": [
+        30.3,
+        27.1,
+        27.4,
+        26.0,
+        26.2
+      ],
+      "results": [
+        {
+          "status": "success",
+          "snapshot_id": "snap_bb1c1ca744a1d6580e8df37a",
+          "freshness": "verified",
+          "retrieval_mode": "bm25",
+          "elapsed_ms": 30.3
+        },
+        {
+          "status": "success",
+          "snapshot_id": "snap_bb1c1ca744a1d6580e8df37a",
+          "freshness": "verified",
+          "retrieval_mode": "bm25",
+          "elapsed_ms": 27.1
+        },
+        {
+          "status": "success",
+          "snapshot_id": "snap_bb1c1ca744a1d6580e8df37a",
+          "freshness": "verified",
+          "retrieval_mode": "bm25",
+          "elapsed_ms": 27.4
+        },
+        {
+          "status": "success",
+          "snapshot_id": "snap_bb1c1ca744a1d6580e8df37a",
+          "freshness": "verified",
+          "retrieval_mode": "bm25",
+          "elapsed_ms": 26.0
+        },
+        {
+          "status": "success",
+          "snapshot_id": "snap_bb1c1ca744a1d6580e8df37a",
+          "freshness": "verified",
+          "retrieval_mode": "bm25",
+          "elapsed_ms": 26.2
+        }
+      ],
+      "source_last_checked_at_unchanged": true
+    },
+    "C_version_difference": {
+      "ok": true,
+      "checks": {
+        "v140_resolved": true,
+        "v138_resolved": true,
+        "v140_urls": true,
+        "v138_urls": true,
+        "distinct_snapshots": true,
+        "v140_mentions_join_all": true,
+        "v138_does_not_claim_join_all": true,
+        "v140_success": true,
+        "v138_status_recorded": true
+      },
+      "v140": {
+        "status": "success",
+        "resolved_version": "1.40.0",
+        "snapshot_id": [
+          "snap_bb1c1ca744a1d6580e8df37a"
+        ],
+        "evidence_count": 8,
+        "first_url": "https://docs.rs/tokio/1.40.0/tokio/task/join_set/struct.JoinSet.html",
+        "mentions_join_all": true
+      },
+      "v138": {
+        "status": "success",
+        "resolved_version": "1.38.0",
+        "snapshot_id": [
+          "snap_c5c5270b589567deecb2caec"
+        ],
+        "evidence_count": 8,
+        "first_url": "https://docs.rs/tokio/1.38.0/tokio/task/join_set/struct.JoinSet.html",
+        "mentions_join_all": false,
+        "message": null
+      }
+    },
+    "D_cross_ecosystem": {
+      "ok": true,
+      "checks": {
+        "python_ok": true,
+        "python_ecosystem": true,
+        "python_version": true,
+        "python_pypi_source": true,
+        "python_answer_present": true,
+        "js_ok": true,
+        "js_ecosystem": true,
+        "js_version": true,
+        "js_npm_source": true,
+        "js_answer_present": true
+      },
+      "python": {
+        "status": "success",
+        "library": "fastapi",
+        "resolved_version": "0.115.0",
+        "freshness": "verified",
+        "evidence_count": 8,
+        "first_url": "https://pypi.org/project/fastapi/0.115.0/",
+        "answer_present": true
+      },
+      "javascript": {
+        "status": "success",
+        "library": "zod",
+        "resolved_version": "3.23.8",
+        "freshness": "verified",
+        "evidence_count": 8,
+        "first_url": "https://registry.npmjs.org/zod/-/zod-3.23.8.tgz#package/README.md",
+        "answer_present": true
+      }
+    },
+    "E_real_failures": {
+      "ok": true,
+      "checks": {
+        "offline_no_cache_honest": true,
+        "offline_with_cache_ok": true,
+        "stale_sync_keeps_snapshot": true,
+        "stale_sync_reports_stale": true,
+        "stale_query_uses_old_snapshot": true,
+        "stale_freshness_reported": true,
+        "missing_remote_sync_reports_failure": true,
+        "doctor_ok": true
+      },
+      "offline_no_cache": {
+        "status": "no_evidence",
+        "message": "automatic acquisition is disabled; no local exact-version snapshot is indexed for crates.io:tokio@1.40.0",
+        "evidence_count": 0
+      },
+      "offline_with_cache": {
+        "status": "success",
+        "freshness": "unverified",
+        "evidence_count": 8,
+        "message": null
+      },
+      "stale_sync": {
+        "acquired_status": "success",
+        "injected_rows": 1,
+        "sync_returncode": 0,
+        "sync_output": {
+          "dry_run": false,
+          "status": "ok",
+          "summary": {
+            "failed": 0,
+            "skipped": 0,
+            "stale": 1,
+            "total": 1,
+            "unchanged": 0,
+            "updated": 0
+          },
+          "synced": [
+            {
+              "before_snapshot": "snap_bb1c1ca744a1d6580e8df37a",
+              "duration_ms": 153,
+              "ecosystem": "crates.io",
+              "freshness": "stale",
+              "library": "tokio",
+              "message": "invalid HTTP cache validator",
+              "outcome": "stale",
+              "snapshot_id": "snap_bb1c1ca744a1d6580e8df37a",
+              "version": "1.40.0"
+            }
+          ]
+        },
+        "snapshot_before": "snap_bb1c1ca744a1d6580e8df37a",
+        "snapshot_after": "snap_bb1c1ca744a1d6580e8df37a",
+        "documents_before": 483,
+        "documents_after": 483
+      },
+      "stale_query": {
+        "status": "success",
+        "freshness": "stale",
+        "evidence_count": 8,
+        "message": "invalid HTTP cache validator",
+        "snapshot_id": "snap_bb1c1ca744a1d6580e8df37a"
+      },
+      "missing_remote_sync": {
+        "ingest_returncode": 0,
+        "sync_returncode": 1,
+        "sync_output": {
+          "dry_run": false,
+          "status": "failed",
+          "summary": {
+            "failed": 1,
+            "skipped": 0,
+            "stale": 0,
+            "total": 1,
+            "unchanged": 0,
+            "updated": 0
+          },
+          "synced": [
+            {
+              "before_snapshot": "snap_e9a3919db94cce646a8bf1b6",
+              "duration_ms": 508,
+              "ecosystem": "crates.io",
+              "error_kind": "not_found",
+              "library": "fakelib",
+              "message": "no published documentation exists for fakelib@1.0.0",
+              "outcome": "failed",
+              "version": "1.0.0"
+            }
+          ]
+        },
+        "snapshot_before": "snap_e9a3919db94cce646a8bf1b6",
+        "snapshot_after": "snap_e9a3919db94cce646a8bf1b6"
+      },
+      "doctor": {
+        "returncode": 0,
+        "output": {
+          "checks": [
+            {
+              "detail": "D:\\Code\\qinhuijian\\SAG2Agent\\target\\e2e-run\\data-e-missing exists and is writable",
+              "name": "data_dir",
+              "status": "ok"
+            },
+            {
+              "detail": "schema v2, 1 libraries, 1 versions, 1 snapshots, 1 documents, 1 chunks, 0 retrieval runs",
+              "name": "database",
+              "status": "ok"
+            },
+            {
+              "detail": "remote JEV disabled (SAG2AGENT_JEV_REMOTE_ENABLED is not true); BM25 retrieval only",
+              "name": "jev",
+              "status": "ok"
+            },
+            {
+              "detail": "enabled (default); set SAG2AGENT_AUTO_ACQUIRE_ENABLED=false to run offline",
+              "name": "automatic_acquisition",
+              "status": "ok"
+            },
+            {
+              "detail": "found C:\\Users\\qtm\\AppData\\Roaming\\npm\\claude.cmd",
+              "name": "hosts.claude",
+              "status": "ok"
+            },
+            {
+              "detail": "found C:\\Users\\qtm\\AppData\\Roaming\\npm\\codex.cmd",
+              "name": "hosts.codex",
+              "status": "ok"
+            },
+            {
+              "detail": "D:\\Code\\qinhuijian\\SAG2Agent\\.\\.mcp.json not found; run `sag2agent init --host claude` in the project",
+              "name": "hosts.claude_project_config",
+              "status": "warn"
+            }
+          ],
+          "data_dir": "D:\\Code\\qinhuijian\\SAG2Agent\\target\\e2e-run\\data-e-missing",
+          "database_path": "D:\\Code\\qinhuijian\\SAG2Agent\\target\\e2e-run\\data-e-missing\\knowledge.db",
+          "project_root": "D:\\Code\\qinhuijian\\SAG2Agent\\.",
+          "status": "warn"
+        }
+      }
+    },
+    "G_insufficient_evidence": {
+      "ok": true,
+      "checks": {
+        "zero_match_no_evidence": true,
+        "missing_document_no_evidence": true,
+        "wrong_snapshot_no_evidence": true,
+        "no_fabricated_answer_field": true
+      },
+      "zero_match": {
+        "status": "no_evidence",
+        "message": "no matching evidence found in tokio@1.40.0",
+        "evidence_count": 0
+      },
+      "missing_document": {
+        "status": "no_evidence",
+        "message": "document 'doc_doesnotexist' was not found"
+      },
+      "wrong_snapshot": {
+        "status": "no_evidence",
+        "message": "document 'doc_doesnotexist' was not found in snapshot 'snap_doesnotexist'"
+      },
+      "lexical_overlap": {
+        "status": "success",
+        "evidence_count": 8,
+        "note": "BM25 无语义阈值：词汇重叠的域外问题会返回字面匹配证据，属于已知局限，未伪造答案字段。"
+      }
+    },
+    "F_real_sag2_jev": {
+      "ok": true,
+      "checks": {
+        "probe_ok": true,
+        "evidence_present": true,
+        "honest_outcome": true,
+        "not_disguised_as_sag2": true,
+        "jev_metrics_recorded": true,
+        "budget_respected": true,
+        "bm25_comparison": true
+      },
+      "endpoint": "http://localhost:11434/v1/systemone",
+      "model": "tev1:0.8b",
+      "local_model": true,
+      "key_present_in_env_file": true,
+      "key_length": 51,
+      "budget": {
+        "SAG2AGENT_SAG2_CANDIDATE_LIMIT": "8",
+        "SAG2AGENT_SAG2_SEED_LIMIT": "3",
+        "SAG2AGENT_SAG2_TERM_LIMIT": "4",
+        "SAG2AGENT_SAG2_PROTECTED_LIMIT": "3",
+        "SAG2AGENT_SAG2_EXPANSION_ROUNDS": "0",
+        "SAG2AGENT_SAG2_PER_TERM_LIMIT": "8",
+        "SAG2AGENT_SAG2_FINAL_INCOMING_LIMIT": "8",
+        "SAG2AGENT_SAG2_JUDGMENT_BUDGET": "8",
+        "SAG2AGENT_SAG2_MODEL_BATCH_SIZE": "8"
+      },
+      "probe": {
+        "status": 200,
+        "body": "{\"model\":\"tev1:0.8b\",\"answers\":{\"candidate_1\":{\"type\":\"noul\",\"noul\":0.38760883267518687}},\"usage\":{\"input_tokens\":136,\"output_tokens\":0}}"
+      },
+      "sag2_query": {
+        "ok": true,
+        "elapsed_ms": 1940.0,
+        "status": "success",
+        "retrieval_mode": "sag2_jev",
+        "message": null,
+        "retrieval_metrics": {
+          "input_tokens": 3798,
+          "judgments": 8,
+          "model": "tev1:0.8b",
+          "model_requests": 1,
+          "output_tokens": 0,
+          "rounds": 1
+        },
+        "evidence_count": 8,
+        "evidence_urls": [
+          "https://docs.rs/tokio/1.40.0/tokio/task/index.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn_blocking.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/struct.LocalSet.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/struct.LocalSet.html",
+          "https://docs.rs/tokio/1.40.0/tokio/runtime/struct.Runtime.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/index.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html"
+        ],
+        "snapshot_ids": [
+          "snap_bb1c1ca744a1d6580e8df37a"
+        ],
+        "stray_stdout": []
+      },
+      "bm25_query": {
+        "ok": true,
+        "elapsed_ms": 31.0,
+        "status": "success",
+        "retrieval_mode": "bm25",
+        "evidence_count": 8,
+        "evidence_urls": [
+          "https://docs.rs/tokio/1.40.0/tokio/task/struct.LocalSet.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/struct.LocalSet.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/index.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn_blocking.html",
+          "https://docs.rs/tokio/1.40.0/tokio/runtime/struct.Runtime.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/index.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html",
+          "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html"
+        ],
+        "top_url_shared": true
+      },
+      "outcome": "real_sag2_completed"
+    },
+    "H_real_coding_agents": {
+      "ok": true,
+      "checks": {
+        "claude_config_created": true,
+        "claude_ran": true,
+        "claude_called_mcp": true,
+        "claude_answered_with_version": true,
+        "codex_ran": true,
+        "codex_called_mcp": true,
+        "codex_answered_with_version": true
+      },
+      "claude_init": {
+        "returncode": 0,
+        "output": {
+          "actions": [
+            {
+              "action": "unchanged",
+              "detail": "D:\\Code\\qinhuijian\\SAG2Agent\\target\\e2e-run\\proj-rust-140\\.mcp.json already registers `sag2agent`",
+              "host": "claude",
+              "scope": "project",
+              "target": "D:\\Code\\qinhuijian\\SAG2Agent\\target\\e2e-run\\proj-rust-140\\.mcp.json"
+            }
+          ],
+          "binary": "D:\\Code\\qinhuijian\\SAG2Agent\\target\\release\\sag2agent.exe",
+          "data_dir": "D:\\Code\\qinhuijian\\SAG2Agent\\target\\e2e-run\\data-a",
+          "database_initialized": true,
+          "database_path": "D:\\Code\\qinhuijian\\SAG2Agent\\target\\e2e-run\\data-a\\knowledge.db",
+          "dry_run": false,
+          "hosts": {
+            "claude": {
+              "installed": true,
+              "path": "C:\\Users\\qtm\\AppData\\Roaming\\npm\\claude.cmd"
+            },
+            "codex": {
+              "installed": true,
+              "path": "C:\\Users\\qtm\\AppData\\Roaming\\npm\\codex.cmd"
+            }
+          },
+          "jev": {
+            "auth_scheme": "bearer",
+            "detail": "remote JEV disabled (SAG2AGENT_JEV_REMOTE_ENABLED is not true); BM25 retrieval only",
+            "enabled": false,
+            "endpoint_host": "system-one.dev",
+            "key_env": "SAG2AGENT_JEV_API_KEY",
+            "key_present": false,
+            "model": "",
+            "provider": "",
+            "provider_supported": false,
+            "status": "disabled"
+          },
+          "project_root": "D:\\Code\\qinhuijian\\SAG2Agent\\target\\e2e-run\\proj-rust-140",
+          "status": "ok"
+        }
+      },
+      "claude": {
+        "returncode": 0,
+        "elapsed_ms": 30285.3,
+        "result": "**tokio version:** `1.40.0` — from `Cargo.lock:8-11` (`name = \"tokio\"`, `version = \"1.40.0\"`), matching `Cargo.toml:7` (`tokio = \"=1.40.0\"`). `query_docs` resolved exact version `1.40.0` via `project_root`.\n\n**API to spawn a task:** `tokio::task::spawn` (re-exported as `tokio::spawn`)\n- Signature (read via `read_doc`, `doc_c1a1a2e3524e84969fb9ff7b`):\n  `pub fn spawn<F>(future: F) -> JoinHandle<F::Output> where F: Future + Send + 'static, F::Output: Send + 'static`\n- Requires crate feature `rt`; must be called inside a Tokio runtime context; returns `JoinHandle` for awaiting the result.\n- **Source URL:** https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html\n\nNote: the parent workspace lockfile `../../../Cargo.lock:2521-2523` pins `tokio 1.55.0`, but this project's own `Cargo.lock` pins `1.40.0`, so the docs above are for `1.40.0`.",
+        "is_error": false,
+        "num_turns": 10,
+        "total_cost_usd": 0.31972,
+        "retrieval_runs_before": 34,
+        "retrieval_runs_after": 35,
+        "stderr_tail": "equests\"\nunknown format \"uint\" ignored in schema at path \"#/$defs/RetrievalMetrics/properties/model_requests\"\nunknown format \"uint64\" ignored in schema at path \"#/$defs/RetrievalMetrics/properties/output_tokens\"\nunknown format \"uint64\" ignored in schema at path \"#/$defs/RetrievalMetrics/properties/output_tokens\"\nunknown format \"uint\" ignored in schema at path \"#/$defs/RetrievalMetrics/properties/rounds\"\nunknown format \"uint\" ignored in schema at path \"#/$defs/RetrievalMetrics/properties/rounds\"\n"
+      },
+      "codex": {
+        "returncode": 0,
+        "elapsed_ms": 41208.1,
+        "final_text": "I’ll check the lockfile and use SAG2Agent to verify the API against that exact Tokio version.\n- **Tokio version:** `1.40.0` (Cargo.lock)\n- **API:** `tokio::spawn()` (`tokio::task::spawn`)\n- **Source:** https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html\n\nVerified using SAG2Agent `query_docs` and `read_doc`.",
+        "event_types": [
+          "item.completed",
+          "item.started",
+          "thread.started",
+          "turn.completed",
+          "turn.started"
+        ],
+        "mcp_event_count": 4,
+        "retrieval_runs_before": 35,
+        "retrieval_runs_after": 36,
+        "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.\n"
+      }
+    }
+  }
+}

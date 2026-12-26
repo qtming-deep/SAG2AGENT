@@ -1,0 +1,382 @@
+{
+  "dataset": "sag2agent-eval-v1",
+  "ecosystem": "crates.io",
+  "libraries": [
+    {
+      "name": "tokio",
+      "version": "1.40.0",
+      "source_url": "https://docs.rs/tokio/1.40.0/tokio/"
+    },
+    {
+      "name": "serde",
+      "version": "1.0.228",
+      "source_url": "https://docs.rs/serde/1.0.228/serde/"
+    },
+    {
+      "name": "axum",
+      "version": "0.7.9",
+      "source_url": "https://docs.rs/axum/0.7.9/axum/"
+    }
+  ],
+  "questions": [
+    {
+      "id": "rust-tokio-001",
+      "ecosystem": "crates.io",
+      "library": "tokio",
+      "version": "1.40.0",
+      "language": "en",
+      "category": "api",
+      "answerable": true,
+      "question": "In tokio 1.40.0, what is the signature of `tokio::time::sleep`, and what is the maximum duration it supports?",
+      "answer": "`pub fn sleep(duration: Duration) -> Sleep`: it waits until `duration` has elapsed (an asynchronous analog to `std::thread::sleep`). The maximum duration for a sleep is 68719476734 milliseconds (approximately 2.2 years).",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/tokio/1.40.0/tokio/time/fn.sleep.html",
+          "section_heading": "Function tokio::time::sleep",
+          "must_contain": "The maximum duration for a sleep is 68719476734 milliseconds (approximately 2.2 years)."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-tokio-002",
+      "ecosystem": "crates.io",
+      "library": "tokio",
+      "version": "1.40.0",
+      "language": "zh",
+      "category": "params",
+      "answerable": true,
+      "question": "tokio 1.40.0 中 `tokio::sync::mpsc::channel(buffer)` 的缓冲容量如何工作？如果 buffer 为 0 会发生什么？",
+      "answer": "它创建一个有界 mpsc 通道，最多缓冲 buffer 条消息，缓冲满后发送方会等待（背压）。缓冲容量至少为 1，buffer 为 0 时会 panic：\"Panics if the buffer capacity is 0.\"",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/tokio/1.40.0/tokio/sync/mpsc/fn.channel.html",
+          "section_heading": "Function tokio::sync::mpsc::channel",
+          "must_contain": "Creates a bounded mpsc channel for communicating between asynchronous tasks with backpressure."
+        },
+        {
+          "source_url": "https://docs.rs/tokio/1.40.0/tokio/sync/mpsc/fn.channel.html",
+          "section_heading": "Panics",
+          "must_contain": "Panics if the buffer capacity is 0."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-tokio-003",
+      "ecosystem": "crates.io",
+      "library": "tokio",
+      "version": "1.40.0",
+      "language": "en",
+      "category": "error",
+      "answerable": true,
+      "question": "In tokio 1.40.0, what is the difference between `JoinError::into_panic` and `JoinError::try_into_panic`?",
+      "answer": "`into_panic(self) -> Box<dyn Any + Send + 'static>` consumes the join error and returns the panic payload, but panics if the error does not represent the underlying task terminating with a panic (use `is_panic` to check, or `try_into_panic` to avoid panicking). `try_into_panic(self) -> Result<Box<dyn Any + Send + 'static>, JoinError>` returns `Ok` with the panic payload if the task terminated due to a panic, otherwise returns `self`.",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/tokio/1.40.0/tokio/task/struct.JoinError.html",
+          "section_heading": "pub fn into_panic(self) -> Box<dyn Any + Send + 'static>",
+          "must_contain": "into_panic() panics if the Error does not represent the underlying task terminating with a panic."
+        },
+        {
+          "source_url": "https://docs.rs/tokio/1.40.0/tokio/task/struct.JoinError.html",
+          "section_heading": "pub fn try_into_panic(self) -> Result<Box<dyn Any + Send + 'static>, JoinError>",
+          "must_contain": "Consumes the join error, returning the object with which the task panicked if the task terminated due to a panic. Otherwise, self is returned."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-tokio-004",
+      "ecosystem": "crates.io",
+      "library": "tokio",
+      "version": "1.40.0",
+      "language": "mixed",
+      "category": "version",
+      "answerable": true,
+      "question": "tokio 1.40.0 的 CHANGELOG 中，task 模块新增了哪个 API？",
+      "answer": "1.40.0（2024-08-30）的 Added 小节中，task 模块新增了 `JoinSet::join_all`（PR #6784）。",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/tokio-rs/tokio/blob/tokio-1.40.0/tokio/CHANGELOG.md",
+          "section_heading": "1.40.0 (August 30th, 2024)",
+          "must_contain": "- task: add `JoinSet::join_all` ([#6784])"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-tokio-005",
+      "ecosystem": "crates.io",
+      "library": "tokio",
+      "version": "1.40.0",
+      "language": "en",
+      "category": "multi_hop",
+      "answerable": true,
+      "question": "According to the tokio 1.40.0 `select!` documentation, do branches run in parallel on multiple threads, and how is fairness between ready branches handled by default?",
+      "answer": "No. `select!` runs all async expressions on the current task, so they run concurrently but not in parallel; if one branch blocks the thread, all other expressions will be unable to continue. By default, `select!` randomly picks a branch to check first, which provides some fairness when calling it in a loop with branches that are always ready; adding `biased;` overrides this and polls branches in order.",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/tokio/1.40.0/tokio/macro.select.html",
+          "section_heading": "Runtime characteristics",
+          "must_contain": "By running all async expressions on the current task, the expressions are able to run concurrently but not in parallel."
+        },
+        {
+          "source_url": "https://docs.rs/tokio/1.40.0/tokio/macro.select.html",
+          "section_heading": "Fairness",
+          "must_contain": "By default, select! randomly picks a branch to check first."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "rust-tokio-006",
+      "ecosystem": "crates.io",
+      "library": "tokio",
+      "version": "1.40.0",
+      "language": "zh",
+      "category": "api",
+      "answerable": false,
+      "question": "在 tokio 1.40.0 中，`tokio::sync::Mutex` 的 `lock_timeout` 方法接受什么参数，超时后返回什么错误？",
+      "answer": "无法回答：tokio 1.40.0 的 `tokio::sync::Mutex` 没有 `lock_timeout` 方法（文档只提供 `lock`、`try_lock`、`blocking_lock` 等），因此该问题在该版本文档中没有答案。",
+      "gold_docs": [],
+      "split": "test"
+    },
+    {
+      "id": "rust-serde-001",
+      "ecosystem": "crates.io",
+      "library": "serde",
+      "version": "1.0.228",
+      "language": "en",
+      "category": "api",
+      "answerable": true,
+      "question": "What is the required method signature of the `serde::Serialize` trait in serde 1.0.228?",
+      "answer": "The trait requires `fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: Serializer`; it serializes the value into the given Serde serializer.",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/serde/1.0.228/serde/trait.Serialize.html",
+          "section_heading": "Trait Serialize",
+          "must_contain": "pub trait Serialize { // Required method fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: Serializer; }"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-serde-002",
+      "ecosystem": "crates.io",
+      "library": "serde",
+      "version": "1.0.228",
+      "language": "zh",
+      "category": "params",
+      "answerable": true,
+      "question": "serde 1.0.228 中实现 `Deserialize` 时，为什么文档建议避免依赖 `Deserializer::deserialize_any`？",
+      "answer": "因为 `deserialize_any` 要求反序列化器根据输入自行判断数据类型；依赖它意味着该数据类型只能从自描述（self-describing）格式反序列化，无法支持 Postcard 等非自描述格式。",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/serde/1.0.228/serde/de/trait.Deserializer.html",
+          "section_heading": "fn deserialize_any<V>(self, visitor: V) -> Result<V::Value, Self::Error> where V: Visitor<'de>,",
+          "must_contain": "Know that relying on Deserializer::deserialize_any means your data type will be able to deserialize from self-describing formats only, ruling out Postcard and many others."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-serde-003",
+      "ecosystem": "crates.io",
+      "library": "serde",
+      "version": "1.0.228",
+      "language": "en",
+      "category": "error",
+      "answerable": true,
+      "question": "In serde 1.0.228, what is `serde::de::Error::missing_field` for, and what does `serde::ser::Error::custom` require about the message?",
+      "answer": "`missing_field(field: &'static str) -> Self` is a provided method raised when a `Deserialize` struct type expected to receive a required field with a particular name but that field was not present in the input. `serde::ser::Error::custom<T>(msg: T) -> Self where T: Display` is used when a `Serialize` implementation encounters an error while serializing a type; the message should not be capitalized and should not end with a period.",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/serde/1.0.228/serde/de/trait.Error.html",
+          "section_heading": "fn missing_field(field: &'static str) -> Self",
+          "must_contain": "Raised when a Deserialize struct type expected to receive a required field with a particular name but that field was not present in the input."
+        },
+        {
+          "source_url": "https://docs.rs/serde/1.0.228/serde/ser/trait.Error.html",
+          "section_heading": "Required Methods",
+          "must_contain": "Used when a Serialize implementation encounters any error while serializing a type. The message should not be capitalized and should not end with a period."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "rust-serde-004",
+      "ecosystem": "crates.io",
+      "library": "serde",
+      "version": "1.0.228",
+      "language": "en",
+      "category": "multi_hop",
+      "answerable": true,
+      "question": "When implementing `Serialize` for a sequence in serde 1.0.228, what must be called after `Serializer::serialize_seq`, and in what order?",
+      "answer": "`Serializer::serialize_seq(self, len: Option<usize>)` begins a variably sized sequence; the call must be followed by zero or more calls to `serialize_element`, then a call to `end`, which finishes serializing the sequence.",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/serde/1.0.228/serde/ser/trait.Serializer.html",
+          "section_heading": "fn serialize_seq( self, len: Option<usize>, ) -> Result<Self::SerializeSeq, Self::Error>",
+          "must_contain": "This call must be followed by zero or more calls to serialize_element, then a call to end."
+        },
+        {
+          "source_url": "https://docs.rs/serde/1.0.228/serde/ser/trait.SerializeSeq.html",
+          "section_heading": "Required Methods",
+          "must_contain": "Finish serializing a sequence."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-serde-005",
+      "ecosystem": "crates.io",
+      "library": "serde",
+      "version": "1.0.228",
+      "language": "mixed",
+      "category": "cross_section",
+      "answerable": true,
+      "question": "在 serde 1.0.228 中，`Deserialize<'de>` 的 `'de` 生命周期代表什么？`DeserializeOwned` 与它是什么关系，适合用于什么场景？",
+      "answer": "`'de` 是反序列化时 `Self` 可能借用数据的生命周期（The `'de` lifetime of this trait is the lifetime of data that may be borrowed by `Self` when deserialized）。`DeserializeOwned` 是 `for<'de> Deserialize<'de>` 的 trait，表示可以反序列化而不借用反序列化器中的任何数据，主要用于函数上的 trait bound（例如 `from_str` 可反序列化借用输入字符串的结构，而 `from_reader` 只能反序列化 owned 数据）。",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/serde/1.0.228/serde/trait.Deserialize.html",
+          "section_heading": "Lifetime",
+          "must_contain": "The 'de lifetime of this trait is the lifetime of data that may be borrowed by Self when deserialized."
+        },
+        {
+          "source_url": "https://docs.rs/serde/1.0.228/serde/de/trait.DeserializeOwned.html",
+          "section_heading": "Trait DeserializeOwned",
+          "must_contain": "A data structure that can be deserialized without borrowing any data from the deserializer."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "rust-serde-006",
+      "ecosystem": "crates.io",
+      "library": "serde",
+      "version": "1.0.228",
+      "language": "zh",
+      "category": "params",
+      "answerable": false,
+      "question": "在 serde 1.0.228 中，如何在结构体字段上配置 `#[serde(default_with = \"my_default_fn\")]`？`my_default_fn` 可以返回哪些类型？",
+      "answer": "无法回答：serde 1.0.228 不存在 `default_with` 这一 serde 属性，文档中也没有该属性的配置方式或返回类型说明。",
+      "gold_docs": [],
+      "split": "test"
+    },
+    {
+      "id": "rust-axum-001",
+      "ecosystem": "crates.io",
+      "library": "axum",
+      "version": "0.7.9",
+      "language": "en",
+      "category": "api",
+      "answerable": true,
+      "question": "What is the signature of `Router::route` in axum 0.7.9, and what kinds of path segments can its `path` argument contain?",
+      "answer": "`pub fn route(self, path: &str, method_router: MethodRouter<S>) -> Self`. `path` is a string of path segments separated by `/`; each segment can be either static, a capture, or a wildcard.",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/axum/0.7.9/axum/routing/struct.Router.html",
+          "section_heading": "pub fn route(self, path: &str, method_router: MethodRouter<S>) -> Self",
+          "must_contain": "Add another route to the router. path is a string of path segments separated by /. Each segment can be either static, a capture, or a wildcard."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-axum-002",
+      "ecosystem": "crates.io",
+      "library": "axum",
+      "version": "0.7.9",
+      "language": "zh",
+      "category": "params",
+      "answerable": true,
+      "question": "axum 0.7.9 中通配路由 `/*key` 如何匹配路径？对于路由 `/foo/*rest` 和请求路径 `/foo/bar/baz`，`rest` 捕获到的值是什么？",
+      "answer": "以 `/*key` 结尾的路径匹配其后的所有段并把捕获的段存储在 `key` 中；`/*key` 不匹配空段（不匹配 `/`，但匹配 `/a`、`/a/` 等）。对于路由 `/foo/*rest` 和路径 `/foo/bar/baz`，`rest` 的值为 `bar/baz`，不包含前导斜杠。",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/axum/0.7.9/axum/routing/struct.Router.html",
+          "section_heading": "Wildcards",
+          "must_contain": "Note that the leading slash is not included, i.e. for the route /foo/*rest and the path /foo/bar/baz the value of rest will be bar/baz."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "rust-axum-003",
+      "ecosystem": "crates.io",
+      "library": "axum",
+      "version": "0.7.9",
+      "language": "en",
+      "category": "error",
+      "answerable": true,
+      "question": "In axum 0.7.9, why does the error handling model require all services to have `Infallible` as their error type, and is returning `Err(StatusCode::NOT_FOUND)` from a handler treated as an error?",
+      "answer": "axum is based on `tower::Service`, which bundles errors through its associated `Error` type; if an error reaches hyper, the connection would be terminated without sending a response. axum avoids this by requiring all services to have `Infallible` as their error type. Returning `Err(StatusCode::NOT_FOUND)` is not considered an error: it is converted into a `Response` through `StatusCode`'s `IntoResponse` implementation and sent to the client.",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/axum/0.7.9/axum/error_handling/index.html",
+          "section_heading": "axum’s error handling model",
+          "must_contain": "It doesn’t matter whether you return Err(StatusCode::NOT_FOUND) or Err(StatusCode::INTERNAL_SERVER_ERROR). These are not considered errors in axum."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-axum-004",
+      "ecosystem": "crates.io",
+      "library": "axum",
+      "version": "0.7.9",
+      "language": "en",
+      "category": "version",
+      "answerable": true,
+      "question": "What was fixed in axum 0.7.9 according to the changelog?",
+      "answer": "axum 0.7.9 fixed avoiding setting `content-length` before middleware (#3031).",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/tokio-rs/axum/blob/axum-v0.7.9/axum/CHANGELOG.md",
+          "section_heading": "0.7.9",
+          "must_contain": "- **fixed:** Avoid setting content-length before middleware ([#3031])"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-axum-005",
+      "ecosystem": "crates.io",
+      "library": "axum",
+      "version": "0.7.9",
+      "language": "zh",
+      "category": "cross_section",
+      "answerable": true,
+      "question": "在 axum 0.7.9 中，一个 handler 同时使用多个 extractor 时顺序有什么要求？另外，`Json` 等 extractor 默认对请求体大小有什么限制？",
+      "answer": "extractor 按函数参数从左到右的顺序运行；请求体只能被消费一次，因此消费请求体的 extractor 必须是 handler 的最后一个参数（axum 通过要求最后一个 extractor 实现 `FromRequest`、其余实现 `FromRequestParts` 来强制这一点）。出于安全原因，`Bytes` 默认不接受大于 2MB 的请求体，这一限制同样适用于内部使用 `Bytes` 的 `String`、`Json`、`Form` 等 extractor。",
+      "gold_docs": [
+        {
+          "source_url": "https://docs.rs/axum/0.7.9/axum/extract/index.html",
+          "section_heading": "The order of extractors",
+          "must_contain": "Extractors always run in the order of the function parameters that is from left to right."
+        },
+        {
+          "source_url": "https://docs.rs/axum/0.7.9/axum/extract/index.html",
+          "section_heading": "Request body limits",
+          "must_contain": "For security reasons, Bytes will, by default, not accept bodies larger than 2MB."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "rust-axum-006",
+      "ecosystem": "crates.io",
+      "library": "axum",
+      "version": "0.7.9",
+      "language": "en",
+      "category": "version",
+      "answerable": false,
+      "question": "In axum 0.7.9, how do you enable HTTP/3 support on `axum::serve` using the `http3` feature flag?",
+      "answer": "Unanswerable: axum 0.7.9 has no HTTP/3 support or `http3` feature flag in its documentation; `axum::serve` documents support for HTTP/1 as well as HTTP/2 only, and the documented feature flags do not include HTTP/3.",
+      "gold_docs": [],
+      "split": "test"
+    }
+  ]
+}

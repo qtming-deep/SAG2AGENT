@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "QueryStatus": {
+      "description": "Outcome status of a query or document read.\n\nBusiness outcomes such as `no_evidence` and `ambiguous` are normal structured\nresults, not protocol errors. System-level failures use JSON-RPC errors.",
+      "oneOf": [
+        {
+          "const": "success",
+          "description": "Evidence was returned.",
+          "type": "string"
+        },
+        {
+          "const": "partial",
+          "description": "Only partial evidence was returned, for example because a bounded SAG2 run stopped early.",
+          "type": "string"
+        },
+        {
+          "const": "no_evidence",
+          "description": "No sufficiently relevant evidence was found.",
+          "type": "string"
+        },
+        {
+          "const": "ambiguous",
+          "description": "The request cannot be resolved without more information (for example a missing\nlibrary or a library name present in multiple ecosystems).",
+          "type": "string"
+        },
+        {
+          "const": "unavailable",
+          "description": "Required knowledge or a remote service is currently unavailable.",
+          "type": "string"
+        },
+        {
+          "const": "error",
+          "description": "System error (protocol-level failures are reported as JSON-RPC errors instead).",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Response of the `read_doc` tool.",
+  "properties": {
+    "content": {
+      "description": "Returned document or section content.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "document_id": {
+      "description": "The requested document identifier.",
+      "type": "string"
+    },
+    "library": {
+      "description": "Technical library package name the document belongs to.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "message": {
+      "description": "Optional explanation for the caller.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "section": {
+      "description": "Heading path of the returned section (`None` when the whole document is returned).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sections": {
+      "default": [],
+      "description": "Heading paths available in this document.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "snapshot_id": {
+      "description": "Knowledge snapshot the content was read from.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_url": {
+      "description": "Original source URL of the document.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "$ref": "#/$defs/QueryStatus",
+      "description": "Outcome status of the read."
+    },
+    "title": {
+      "description": "Document title.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "description": "Exact version the document belongs to.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "document_id"
+  ],
+  "title": "ReadDocResponse",
+  "type": "object"
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Graceful shutdown - axum 0.8 documentation</title>
+  <link rel="stylesheet" href="/static/docs.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="/">axum</a>
+    <nav aria-label="Main">
+      <a href="/docs">Docs</a>
+      <a href="/examples">Examples</a>
+      <a href="/changelog">Changelog</a>
+    </nav>
+  </header>
+  <aside class="sidebar">
+    <ul>
+      <li><a href="/docs/routing">Routing</a></li>
+      <li><a href="/docs/middleware">Middleware</a></li>
+      <li><a href="/docs/shutdown">Graceful shutdown</a></li>
+    </ul>
+  </aside>
+  <main>
+    <h1>Graceful shutdown</h1>
+    <p>Test fixture for SAG2Agent-MCP: an HTML excerpt adapted from the axum 0.8
+      <code>graceful-shutdown</code> example. Used for local parsing, boilerplate
+      removal, indexing, and retrieval verification.</p>
+
+    <h2>Serving with a shutdown signal</h2>
+    <p><code>axum::serve</code> returns a <code>Serve</code> future. Chain
+      <code>with_graceful_shutdown</code> with a future that completes when the
+      server should stop accepting connections and wait for in-flight requests to
+      finish.</p>
+
+    <pre><code class="language-rust">use axum::{routing::get, Router};
+use tokio::net::TcpListener;
+
+#[tokio::main]
+async fn main() {
+    let app = Router::new().route("/", get(|| async { "Hello, World!" }));
+    let listener = TcpListener::bind("127.0.0.1:3000").await.unwrap();
+
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await
+        .unwrap();
+}</code></pre>
+
+    <h2>Handling Ctrl+C and SIGTERM</h2>
+    <p>The canonical <code>shutdown_signal</code> function selects between
+      <code>tokio::signal::ctrl_c()</code> and, on Unix platforms,
+      <code>tokio::signal::unix::signal(SignalKind::terminate())</code>. On
+      non-Unix platforms the terminate future is <code>std::future::pending()</code>.</p>
+
+    <pre><code class="language-rust">async fn shutdown_signal() {
+    let ctrl_c = async {
+        tokio::signal::ctrl_c()
+            .await
+            .expect("failed to install Ctrl+C handler");
+    };
+
+    #[cfg(unix)]
+    let terminate = async {
+        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+            .expect("failed to install signal handler")
+            .recv()
+            .await;
+    };
+
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        _ = ctrl_c => {},
+        _ = terminate => {},
+    }
+}</code></pre>
+
+    <h2>Timeouts for in-flight requests</h2>
+    <p><code>with_graceful_shutdown</code> waits indefinitely for connections to
+      close. Wrap the <code>Serve</code> future in <code>tokio::time::timeout</code>
+      if connections must be bounded by a deadline.</p>
+
+    <script>window.__docs_analytics = "should not be indexed";</script>
+  </main>
+  <footer class="site-footer">
+    <p>Copyright the axum contributors. Licensed under MIT.</p>
+    <p>Footer links that must not appear in indexed evidence.</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

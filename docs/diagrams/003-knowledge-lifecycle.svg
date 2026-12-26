@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="700" viewBox="0 0 1180 700" role="img" aria-labelledby="title desc">
+  <title id="title">6.5 知识生命周期</title>
+  <desc id="desc">快照状态和新鲜度是独立维度。Missing 经采集索引原子发布为 Ready；Ready 可因检查周期到期标为 Stale，刷新未变化后回到 Ready；内容变化后更新快照，失败保留旧快照。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .canvas { fill: #ffffff; }
+      .zone { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 14; }
+      .state { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.8; rx: 12; }
+      .ready { fill: #f0fdf4; stroke: #15803d; stroke-width: 1.8; rx: 12; }
+      .failed { fill: #fff7ed; stroke: #c2410c; stroke-width: 1.8; rx: 12; }
+      .label { font: 600 16px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .sub { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #475569; text-anchor: middle; }
+      .edge { fill: none; stroke: #475569; stroke-width: 1.8; marker-end: url(#arrow); }
+      .caption { font: 500 12px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #334155; text-anchor: middle; }
+      .title { font: 600 14px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #475569; }
+    </style>
+  </defs>
+  <rect class="canvas" width="1180" height="700"/>
+  <text class="title" x="40" y="34">图 6-5 知识生命周期（快照状态与新鲜度独立）</text>
+  <rect class="zone" x="32" y="52" width="1116" height="610"/>
+
+  <rect class="state" x="80" y="142" width="190" height="76"/>
+  <text class="label" x="175" y="172">Missing</text>
+  <text class="sub" x="175" y="195">尚无可用快照</text>
+  <rect class="state" x="390" y="142" width="210" height="76"/>
+  <text class="label" x="495" y="172">Syncing</text>
+  <text class="sub" x="495" y="195">采集、解析与索引</text>
+  <rect class="ready" x="790" y="142" width="220" height="76"/>
+  <text class="label" x="900" y="172">Ready</text>
+  <text class="sub" x="900" y="195">已发布有效快照</text>
+
+  <path class="edge" d="M 270 180 H 386"/>
+  <text class="caption" x="328" y="164">开始采集</text>
+  <path class="edge" d="M 600 180 H 786"/>
+  <text class="caption" x="693" y="164">采集及索引成功</text>
+
+  <rect class="failed" x="390" y="300" width="210" height="76"/>
+  <text class="label" x="495" y="330">Failed</text>
+  <text class="sub" x="495" y="353">初始化或采集失败</text>
+  <path class="edge" d="M 495 218 V 296"/>
+  <text class="caption" x="555" y="258">初始化失败</text>
+  <path class="edge" d="M 390 338 H 175 V 222"/>
+  <text class="caption" x="282" y="326">重新同步</text>
+
+  <rect class="state" x="790" y="354" width="220" height="76"/>
+  <text class="label" x="900" y="384">Stale</text>
+  <text class="sub" x="900" y="407">知识新鲜度已过期</text>
+  <rect class="state" x="390" y="500" width="230" height="76"/>
+  <text class="label" x="505" y="530">Updating</text>
+  <text class="sub" x="505" y="553">检查并准备新快照</text>
+
+  <path class="edge" d="M 900 218 V 350"/>
+  <text class="caption" x="980" y="286">检查周期到期</text>
+  <path class="edge" d="M 1010 390 H 1080 V 646 H 760 V 538 H 624"/>
+  <text class="caption" x="900" y="636">开始刷新</text>
+  <path class="edge" d="M 620 516 H 1100 V 110 H 900 V 138"/>
+  <text class="caption" x="1000" y="100">内容未变：记录检查结果，返回 Ready</text>
+  <path class="edge" d="M 790 414 H 650 V 538 H 624"/>
+  <text class="caption" x="720" y="454">内容变化：建立新快照</text>
+  <path class="edge" d="M 390 538 H 175 V 222"/>
+  <text class="caption" x="282" y="526">更新失败：保留旧快照</text>
+  <path class="edge" d="M 505 500 V 468 H 700 V 236 H 590 V 218"/>
+  <text class="caption" x="550" y="458">更新成功：原子发布新快照</text>
+</svg>

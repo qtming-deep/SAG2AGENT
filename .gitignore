@@ -1,0 +1,11 @@
+/target
+.env
+.env.*
+!.env.example
+*.log
+/.codegraph/*
+!/.codegraph/.gitignore
+/.serena/cache/
+/.serena/memories/
+__pycache__/
+*.pyc

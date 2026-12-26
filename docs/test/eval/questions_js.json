@@ -1,0 +1,478 @@
+{
+  "dataset": "sag2agent-eval-v1",
+  "ecosystem": "npm",
+  "libraries": [
+    {
+      "name": "zod",
+      "version": "3.23.8",
+      "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/README.md"
+    },
+    {
+      "name": "react",
+      "version": "18.3.1",
+      "source_url": "https://18.react.dev/reference/react"
+    },
+    {
+      "name": "typescript",
+      "version": "5.6.3",
+      "source_url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-6.html"
+    }
+  ],
+  "questions": [
+    {
+      "id": "js-zod-001",
+      "ecosystem": "npm",
+      "library": "zod",
+      "version": "3.23.8",
+      "language": "en",
+      "category": "api",
+      "answerable": true,
+      "question": "In Zod 3.23.8, what two result shapes can `.safeParse(data)` return for valid and invalid input?",
+      "answer": "It returns a discriminated union: `{ success: true, data: T }` on success and `{ success: false, error: ZodError }` on failure.",
+      "gold_docs": [
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/README.md",
+          "section_heading": ".safeParse",
+          "must_contain": ".safeParse(data:unknown): { success: true; data: T; } | { success: false; error: ZodError; }"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-zod-002",
+      "ecosystem": "npm",
+      "library": "zod",
+      "version": "3.23.8",
+      "language": "en",
+      "category": "params",
+      "answerable": true,
+      "question": "What element types are permitted in the optional `path` option of `.refine()` in Zod 3.23.8?",
+      "answer": "The `path` option is an array whose elements may be strings or numbers: `(string | number)[]`.",
+      "gold_docs": [
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/README.md",
+          "section_heading": "Arguments",
+          "must_contain": "path?: (string | number)[];"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-zod-003",
+      "ecosystem": "npm",
+      "library": "zod",
+      "version": "3.23.8",
+      "language": "zh",
+      "category": "error",
+      "answerable": true,
+      "question": "在 zod 3.23.8 中，对单层对象的校验结果调用 `error.flatten()` 时，`fieldErrors` 和 `formErrors` 分别表示什么？",
+      "answer": "`fieldErrors` 按字段键分组问题；`formErrors` 是对象 schema 根级发生的问题列表。",
+      "gold_docs": [
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/ERROR_HANDLING.md",
+          "section_heading": "Flattening errors",
+          "must_contain": "The `fieldErrors` key points to an object that groups all issues by key."
+        },
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/ERROR_HANDLING.md",
+          "section_heading": "Flattening errors",
+          "must_contain": "The `formErrors` element is a list of issues that occurred on the \"root\" of the object schema."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-zod-004",
+      "ecosystem": "npm",
+      "library": "zod",
+      "version": "3.23.8",
+      "language": "en",
+      "category": "version",
+      "answerable": true,
+      "question": "According to the Zod README, in which Zod version were the `.date()`, `.time()`, `.duration()`, and `.base64()` string validators added?",
+      "answer": "They were added in Zod 3.23.",
+      "gold_docs": [
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/README.md",
+          "section_heading": "Strings",
+          "must_contain": "// added in Zod 3.23"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-zod-005",
+      "ecosystem": "npm",
+      "library": "zod",
+      "version": "3.23.8",
+      "language": "mixed",
+      "category": "multi_hop",
+      "answerable": true,
+      "question": "`z.coerce.date()` 最终如何构造日期？If `null` should be rejected while valid date-like values are still coerced, what documented schema pattern should be used?",
+      "answer": "`z.coerce.date()` uses `new Date(input)`; first constrain the input to accepted types (for example, number, string, or date), then apply `.pipe(z.coerce.date())`. The docs example shows that `null` fails `safeParse` after this constraint.",
+      "gold_docs": [
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/README.md",
+          "section_heading": "Coercion for primitives",
+          "must_contain": "z.coerce.date(); // new Date(input)"
+        },
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/README.md",
+          "section_heading": "You can use `.pipe()` to fix common issues with `z.coerce`.",
+          "must_contain": "You can constrain the input to types that work well with your chosen coercion. Then use `.pipe()` to apply the coercion."
+        },
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/README.md",
+          "section_heading": "You can use `.pipe()` to fix common issues with `z.coerce`.",
+          "must_contain": "console.log(datelikeToDate.safeParse(null).success); // false"
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "js-zod-006",
+      "ecosystem": "npm",
+      "library": "zod",
+      "version": "3.23.8",
+      "language": "zh",
+      "category": "cross_section",
+      "answerable": true,
+      "question": "在密码确认 schema 中，若 `.refine()` 把错误 `path` 设为 `confirm`，该路径会出现在 Zod issue 的哪个字段？`ZodIssue` 的 `path` 元素允许哪些类型？",
+      "answer": "错误路径会出现在 issue 的 `path` 字段中；该字段是 `(string | number)[]`，可表示字段名及数字索引。",
+      "gold_docs": [
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/README.md",
+          "section_heading": "Customize error path",
+          "must_contain": "\"path\": [ \"confirm\" ],"
+        },
+        {
+          "source_url": "https://raw.githubusercontent.com/colinhacks/zod/v3.23.8/ERROR_HANDLING.md",
+          "section_heading": "ZodIssue",
+          "must_contain": "`(string \\| number)[]`"
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "js-zod-007",
+      "ecosystem": "npm",
+      "library": "zod",
+      "version": "3.23.8",
+      "language": "en",
+      "category": "api",
+      "answerable": false,
+      "question": "What is the call signature of the top-level `z.email()` constructor in Zod 3.23.8?",
+      "answer": "Unanswerable from the version-matched docs: they do not document a top-level `z.email()` signature, so its parameters and return type cannot be established from these sources.",
+      "gold_docs": [],
+      "split": "dev"
+    },
+    {
+      "id": "js-zod-008",
+      "ecosystem": "npm",
+      "library": "zod",
+      "version": "3.23.8",
+      "language": "zh",
+      "category": "api",
+      "answerable": false,
+      "question": "zod 3.23.8 的 `z.file()` 如何校验文件的 MIME 类型与大小？",
+      "answer": "无法从版本匹配的文档回答：资料没有记录 `z.file()` API，因此无法据此确定其校验参数或行为。",
+      "gold_docs": [],
+      "split": "test"
+    },
+    {
+      "id": "js-react-001",
+      "ecosystem": "npm",
+      "library": "react",
+      "version": "18.3.1",
+      "language": "en",
+      "category": "api",
+      "answerable": true,
+      "question": "What is the `useSyncExternalStore` call signature in React 18.3.1, and what consistency guarantee must `getSnapshot` provide while the store is unchanged?",
+      "answer": "The signature is `useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot?)`. While the store is unchanged, repeated `getSnapshot` calls must return the same value.",
+      "gold_docs": [
+        {
+          "source_url": "https://18.react.dev/reference/react/useSyncExternalStore",
+          "section_heading": "useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot?)",
+          "must_contain": "While the store has not changed, repeated calls to getSnapshot must return the same value."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-react-002",
+      "ecosystem": "npm",
+      "library": "react",
+      "version": "18.3.1",
+      "language": "en",
+      "category": "params",
+      "answerable": true,
+      "question": "What happens to a React 18 `useEffect` when its `dependencies` argument is omitted?",
+      "answer": "The Effect re-runs after every re-render of the component.",
+      "gold_docs": [
+        {
+          "source_url": "https://18.react.dev/reference/react/useEffect",
+          "section_heading": "useEffect(setup, dependencies?)",
+          "must_contain": "If you omit this argument, your Effect will re-run after every re-render of the component."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-react-003",
+      "ecosystem": "npm",
+      "library": "react",
+      "version": "18.3.1",
+      "language": "zh",
+      "category": "error",
+      "answerable": true,
+      "question": "React 18 的 `<input>` 若只传 `value` 而没有 `onChange`，文档指出会有什么问题？要保留可编辑行为可怎么处理？",
+      "answer": "React 会警告该字段将被渲染为只读；若字段应可变，使用 `defaultValue`，或提供 `onChange`（若确实只读则设置 `readOnly`）。",
+      "gold_docs": [
+        {
+          "source_url": "https://18.react.dev/reference/react-dom/components/input",
+          "section_heading": "My text input doesn’t update when I type into it",
+          "must_contain": "This will render a read-only field. If the field should be mutable use defaultValue. Otherwise, set either onChange or readOnly."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-react-004",
+      "ecosystem": "npm",
+      "library": "react",
+      "version": "18.3.1",
+      "language": "en",
+      "category": "version",
+      "answerable": true,
+      "question": "Does the React 18 reference identify `useActionState` as part of stable React 18.3.1, or restrict the Hook to particular release channels?",
+      "answer": "The page says `useActionState` is currently available only in React’s Canary and experimental channels; it is not presented as part of stable React 18.3.1.",
+      "gold_docs": [
+        {
+          "source_url": "https://18.react.dev/reference/react/useActionState",
+          "section_heading": "useActionState",
+          "must_contain": "The useActionState Hook is currently only available in React’s Canary and experimental channels."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "js-react-005",
+      "ecosystem": "npm",
+      "library": "react",
+      "version": "18.3.1",
+      "language": "zh",
+      "category": "cross_section",
+      "answerable": true,
+      "question": "`<StrictMode>` 在开发环境中会对 Effect 做什么额外验证？具体到 `useEffect`，第一次真正 setup 前会发生什么？",
+      "answer": "Strict Mode 会额外重跑 Effect 以发现缺少清理的错误；`useEffect` 在首次真正 setup 前会先执行一轮仅开发环境的 setup+cleanup。",
+      "gold_docs": [
+        {
+          "source_url": "https://18.react.dev/reference/react/StrictMode",
+          "section_heading": "<StrictMode>",
+          "must_contain": "Your components will re-run Effects an extra time to find bugs caused by missing Effect cleanup."
+        },
+        {
+          "source_url": "https://18.react.dev/reference/react/useEffect",
+          "section_heading": "Caveats",
+          "must_contain": "When Strict Mode is on, React will run one extra development-only setup+cleanup cycle before the first real setup."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-react-006",
+      "ecosystem": "npm",
+      "library": "react",
+      "version": "18.3.1",
+      "language": "mixed",
+      "category": "multi_hop",
+      "answerable": true,
+      "question": "For a server-rendered React 18 app, `createRoot` 还是 `hydrateRoot` is the correct client entry point, and what must be true about the initial markup?",
+      "answer": "Use `hydrateRoot`; `createRoot` is unsupported for server-rendered apps. The server-rendered and client-rendered content must be identical—mismatches should be fixed as bugs.",
+      "gold_docs": [
+        {
+          "source_url": "https://18.react.dev/reference/react-dom/client/createRoot",
+          "section_heading": "Caveats",
+          "must_contain": "If your app is server-rendered, using createRoot() is not supported. Use hydrateRoot() instead."
+        },
+        {
+          "source_url": "https://18.react.dev/reference/react-dom/client/hydrateRoot",
+          "section_heading": "Caveats",
+          "must_contain": "hydrateRoot() expects the rendered content to be identical with the server-rendered content. You should treat mismatches as bugs and fix them."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "js-react-007",
+      "ecosystem": "npm",
+      "library": "react",
+      "version": "18.3.1",
+      "language": "en",
+      "category": "api",
+      "answerable": false,
+      "question": "What props does React 18.3.1’s `<Activity>` component accept?",
+      "answer": "Unanswerable from the version-matched React 18 reference set: it does not document an `<Activity>` component or prop signature, so the props cannot be established from these sources.",
+      "gold_docs": [],
+      "split": "dev"
+    },
+    {
+      "id": "js-react-008",
+      "ecosystem": "npm",
+      "library": "react",
+      "version": "18.3.1",
+      "language": "zh",
+      "category": "api",
+      "answerable": false,
+      "question": "React 18.3.1 的 `createServerContext` 签名是什么？它如何与 `createContext` 区分？",
+      "answer": "无法从版本匹配的 React 18 参考资料回答：资料未记录 `createServerContext` 的公开签名或行为。",
+      "gold_docs": [],
+      "split": "test"
+    },
+    {
+      "id": "js-ts-001",
+      "ecosystem": "npm",
+      "library": "typescript",
+      "version": "5.6.3",
+      "language": "en",
+      "category": "version",
+      "answerable": true,
+      "question": "In TypeScript 5.6, what effect does the new `--noCheck` compiler option have on input files?",
+      "answer": "It allows the compiler to skip type checking for all input files.",
+      "gold_docs": [
+        {
+          "source_url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-6.html",
+          "section_heading": "The --noCheck Option",
+          "must_contain": "TypeScript 5.6 introduces a new compiler option, --noCheck, which allows you to skip type checking for all input files."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-ts-002",
+      "ecosystem": "npm",
+      "library": "typescript",
+      "version": "5.6.3",
+      "language": "en",
+      "category": "version",
+      "answerable": true,
+      "question": "What is `BuiltinIteratorReturn` by default in TypeScript 5.6, and what value does `--strictBuiltinIteratorReturn` make it use?",
+      "answer": "It is `any` by default; with `--strictBuiltinIteratorReturn` enabled (possibly through `--strict`), it is `undefined`.",
+      "gold_docs": [
+        {
+          "source_url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-6.html",
+          "section_heading": "Strict Builtin Iterator Checks (and --strictBuiltinIteratorReturn)",
+          "must_contain": "By default, BuiltinIteratorReturn is any, but when --strictBuiltinIteratorReturn is enabled (possibly via --strict), it is undefined."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "js-ts-003",
+      "ecosystem": "npm",
+      "library": "typescript",
+      "version": "5.6.3",
+      "language": "zh",
+      "category": "error",
+      "answerable": true,
+      "question": "TypeScript 5.6 新增的 truthy/nullish 诊断，会在什么情况下报错？",
+      "answer": "当编译器能从语法上确定 truthy 或 nullish 检查总会以某种特定方式求值时，会报错。",
+      "gold_docs": [
+        {
+          "source_url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-6.html",
+          "section_heading": "Disallowed Nullish and Truthy Checks",
+          "must_contain": "In TypeScript 5.6, the compiler now errors when it can syntactically determine a truthy or nullish check will always evaluate in a specific way."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-ts-004",
+      "ecosystem": "npm",
+      "library": "typescript",
+      "version": "5.6.3",
+      "language": "en",
+      "category": "api",
+      "answerable": true,
+      "question": "In the TypeScript generics handbook, how do you constrain a type parameter so it has a numeric `.length` property?",
+      "answer": "Define a constraint interface with `length: number` (for example, `Lengthwise`) and write the type parameter as `Type extends Lengthwise`.",
+      "gold_docs": [
+        {
+          "source_url": "https://www.typescriptlang.org/docs/handbook/2/generics.html",
+          "section_heading": "Generic Constraints",
+          "must_contain": "Here, we’ll create an interface that has a single .length property and then we’ll use this interface and the extends keyword to denote our constraint:"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-ts-005",
+      "ecosystem": "npm",
+      "library": "typescript",
+      "version": "5.6.3",
+      "language": "zh",
+      "category": "params",
+      "answerable": true,
+      "question": "TypeScript 的用户自定义类型守卫中，类型谓词返回类型必须采用什么形式？其中参数名有什么限制？",
+      "answer": "形式为 `parameterName is Type`；其中 `parameterName` 必须是当前函数签名中的某个参数名。",
+      "gold_docs": [
+        {
+          "source_url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+          "section_heading": "Using type predicates",
+          "must_contain": "A predicate takes the form parameterName is Type, where parameterName must be the name of a parameter from the current function signature."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "js-ts-006",
+      "ecosystem": "npm",
+      "library": "typescript",
+      "version": "5.6.3",
+      "language": "mixed",
+      "category": "multi_hop",
+      "answerable": true,
+      "question": "For an object type `T`, `keyof T` 提供什么 key set? In a mapped type, how do I remove its `readonly` modifier?",
+      "answer": "`keyof T` produces a string or numeric literal union of its keys. In a mapped type, prefix the `readonly` modifier with `-` to remove it.",
+      "gold_docs": [
+        {
+          "source_url": "https://www.typescriptlang.org/docs/handbook/2/keyof-types.html",
+          "section_heading": "The keyof type operator",
+          "must_contain": "The keyof operator takes an object type and produces a string or numeric literal union of its keys."
+        },
+        {
+          "source_url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html",
+          "section_heading": "Mapping Modifiers",
+          "must_contain": "You can remove or add these modifiers by prefixing with - or +."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "js-ts-007",
+      "ecosystem": "npm",
+      "library": "typescript",
+      "version": "5.6.3",
+      "language": "en",
+      "category": "version",
+      "answerable": false,
+      "question": "In TypeScript 5.6.3, what does the `--rewriteRelativeImportExtensions` compiler option rewrite?",
+      "answer": "Unanswerable from the version-matched TypeScript 5.6 documentation: the 5.6 release notes do not describe this option’s behavior.",
+      "gold_docs": [],
+      "split": "dev"
+    },
+    {
+      "id": "js-ts-008",
+      "ecosystem": "npm",
+      "library": "typescript",
+      "version": "5.6.3",
+      "language": "zh",
+      "category": "version",
+      "answerable": false,
+      "question": "TypeScript 5.6.3 中 `--erasableSyntaxOnly` 会拒绝哪些语法？",
+      "answer": "无法根据版本匹配的 TypeScript 5.6 文档回答：5.6 发布说明未说明 `--erasableSyntaxOnly` 的行为。",
+      "gold_docs": [],
+      "split": "test"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="960" viewBox="0 0 1320 960" role="img" aria-labelledby="title desc">
+  <title id="title">3.1 完整业务流程</title>
+  <desc id="desc">Coding Agent 需要外部知识时调用 SAG2Agent，解析技术库版本，复用或获取知识，检查新鲜度，然后执行 SAG2 多跳检索和 JEV 判断，返回可追溯原始证据。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .canvas { fill: #ffffff; }
+      .zone { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 14; }
+      .zone-title { font: 600 14px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #475569; }
+      .node { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.6; rx: 10; }
+      .accent { fill: #f0fdf4; stroke: #15803d; stroke-width: 1.6; rx: 10; }
+      .decision { fill: #fffbeb; stroke: #b45309; stroke-width: 1.6; }
+      .label { font: 600 15px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .sub { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #475569; text-anchor: middle; }
+      .edge { fill: none; stroke: #475569; stroke-width: 1.8; marker-end: url(#arrow); }
+  .join { fill: none; stroke: #475569; stroke-width: 1.8; }
+      .loop { fill: none; stroke: #7c3aed; stroke-width: 1.8; stroke-dasharray: 6 4; marker-end: url(#arrow); }
+      .branch { font: 600 13px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #0f172a; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect class="canvas" width="1320" height="960"/>
+  <text class="zone-title" x="48" y="32">图 3-1 完整业务流程</text>
+
+  <rect class="zone" x="32" y="48" width="1256" height="128"/>
+  <text class="zone-title" x="48" y="70">使用入口</text>
+  <rect class="node" x="64" y="92" width="270" height="56"/>
+  <text class="label" x="199" y="118">人类提出软件开发任务</text>
+  <text class="sub" x="199" y="137">Coding Agent 理解任务</text>
+  <polygon class="decision" points="540,84 680,120 540,156 400,120"/>
+  <text class="label" x="540" y="118">需要外部技术知识？</text>
+  <text class="sub" x="540" y="137">版本敏感、API 未知等</text>
+  <rect class="accent" x="760" y="92" width="230" height="56"/>
+  <text class="label" x="875" y="118">继续工程任务</text>
+  <text class="sub" x="875" y="137">直接使用已有上下文</text>
+  <rect class="node" x="1040" y="92" width="220" height="56"/>
+  <text class="label" x="1150" y="118">调用 SAG2Agent MCP</text>
+  <text class="sub" x="1150" y="137">query_docs / read_doc</text>
+  <path class="edge" d="M 334 120 H 396"/>
+  <path class="edge" d="M 680 120 H 756"/>
+  <text class="branch" x="716" y="108">否</text>
+  <path class="edge" d="M 540 84 V 78 H 1150 V 88"/>
+  <text class="branch" x="840" y="73">是</text>
+
+  <rect class="zone" x="32" y="196" width="1256" height="340"/>
+  <text class="zone-title" x="48" y="218">知识识别、采集与索引</text>
+  <rect class="node" x="64" y="248" width="220" height="62"/>
+  <text class="label" x="174" y="274">识别技术库及版本</text>
+  <text class="sub" x="174" y="294">解析依赖与适用版本</text>
+  <polygon class="decision" points="460,240 610,279 460,318 310,279"/>
+  <text class="label" x="460" y="276">本地存在有效知识？</text>
+  <text class="sub" x="460" y="296">且有可用快照</text>
+
+  <rect class="node" x="668" y="248" width="220" height="62"/>
+  <text class="label" x="778" y="274">自动发现知识源</text>
+  <text class="sub" x="778" y="294">官方文档与可信入口</text>
+  <rect class="node" x="956" y="248" width="220" height="62"/>
+  <text class="label" x="1066" y="274">采集与解析文档</text>
+  <text class="sub" x="1066" y="294">有界抓取与结构切分</text>
+  <rect class="node" x="956" y="354" width="220" height="62"/>
+  <text class="label" x="1066" y="380">构建版本化知识索引</text>
+  <text class="sub" x="1066" y="400">SQLite FTS5 快照发布</text>
+
+  <rect class="node" x="668" y="354" width="220" height="62"/>
+  <text class="label" x="778" y="380">检查知识新鲜度</text>
+  <text class="sub" x="778" y="400">确认内容是否变化</text>
+  <polygon class="decision" points="460,346 610,385 460,424 310,385"/>
+  <text class="label" x="460" y="382">需要更新索引？</text>
+  <text class="sub" x="460" y="402">按新鲜度检查结果</text>
+  <rect class="node" x="64" y="354" width="220" height="62"/>
+  <text class="label" x="174" y="380">复用当前有效快照</text>
+  <text class="sub" x="174" y="400">无需重新采集</text>
+
+  <path class="edge" d="M 1150 148 V 230 H 174 V 244"/>
+  <path class="edge" d="M 284 279 H 306"/>
+  <path class="edge" d="M 610 279 H 664"/>
+  <text class="branch" x="636" y="267">否</text>
+  <path class="edge" d="M 888 279 H 952"/>
+  <path class="edge" d="M 1066 310 V 350"/>
+  <path class="edge" d="M 460 318 V 330 H 778 V 350"/>
+  <text class="branch" x="476" y="339">是</text>
+  <path class="edge" d="M 668 385 H 614"/>
+  <path class="edge" d="M 310 385 H 288"/>
+  <text class="branch" x="298" y="373">否</text>
+  <path class="edge" d="M 460 424 V 470 H 1066 V 420"/>
+  <text class="branch" x="740" y="462">是：发布新快照；失败保留旧快照</text>
+
+  <rect class="zone" x="32" y="556" width="1256" height="280"/>
+  <text class="zone-title" x="48" y="578">SAG2 多跳检索与证据判断</text>
+  <rect class="node" x="64" y="612" width="220" height="62"/>
+  <text class="label" x="174" y="638">SAG2 智能检索</text>
+  <text class="sub" x="174" y="658">BM25 初始候选</text>
+  <rect class="node" x="354" y="612" width="220" height="62"/>
+  <text class="label" x="464" y="638">JEV 证据判断</text>
+  <text class="sub" x="464" y="658">对候选进行评分</text>
+  <polygon class="decision" points="870,602 1020,643 870,684 720,643"/>
+  <text class="label" x="870" y="640">继续扩展检索？</text>
+  <text class="sub" x="870" y="660">受预算与停止条件约束</text>
+  <rect class="accent" x="1060" y="612" width="200" height="62"/>
+  <text class="label" x="1160" y="638">返回原始技术证据</text>
+  <text class="sub" x="1160" y="658">来源、版本与快照可追溯</text>
+  <rect class="node" x="354" y="738" width="220" height="62"/>
+  <text class="label" x="464" y="764">语境扩展与下一跳召回</text>
+  <text class="sub" x="464" y="784">关键词扩展与候选重排</text>
+  <path class="join" d="M 174 416 V 484"/>
+  <path class="join" d="M 1150 416 V 484 H 174"/>
+  <path class="edge" d="M 174 484 V 606"/>
+  <path class="edge" d="M 284 643 H 350"/>
+  <path class="edge" d="M 574 643 H 716"/>
+  <path class="edge" d="M 1020 643 H 1056"/>
+  <text class="branch" x="1038" y="631">否</text>
+  <path class="edge" d="M 870 684 V 769 H 578"/>
+  <text class="branch" x="889" y="720">是</text>
+  <path class="loop" d="M 354 769 H 174 V 678"/>
+
+  <rect class="zone" x="32" y="856" width="1256" height="80"/>
+  <rect class="accent" x="400" y="872" width="520" height="48"/>
+  <text class="label" x="660" y="893">Coding Agent 执行开发、编译、测试与审查</text>
+  <path class="edge" d="M 1160 674 V 840 H 660 V 868"/>
+</svg>

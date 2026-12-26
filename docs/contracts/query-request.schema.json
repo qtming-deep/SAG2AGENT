@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Request parameters for the `query_docs` tool.",
+  "properties": {
+    "ecosystem": {
+      "description": "Package ecosystem such as `crates.io`, `npm` or `pypi`. Optional; when omitted,\na library name present in multiple ecosystems returns `status = \"ambiguous\"`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "library": {
+      "default": null,
+      "description": "Technical library package name. Required for a direct library query; it may be\nomitted when `project_root` is supplied and automatic acquisition is enabled.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "project_root": {
+      "default": null,
+      "description": "Optional root of an authorized Rust Cargo project. When automatic acquisition\nis enabled, `Cargo.toml` and `Cargo.lock` are resolved within this directory.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "query": {
+      "description": "Natural-language question or code symbol to search for.",
+      "type": "string"
+    },
+    "version": {
+      "default": null,
+      "description": "Exact version such as `1.40.0`, or `latest`. Version ranges are rejected with\nJSON-RPC `-32602`. Defaults to `latest` when omitted.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "title": "QueryRequest",
+  "type": "object"
+}

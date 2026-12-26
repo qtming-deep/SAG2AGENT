@@ -1,0 +1,67 @@
+{
+  "recorded_at": "2026-12-25T06:20:48Z",
+  "note": "真实 SAG2+JEV 在默认预算（candidate_limit=100, judgment_budget=340）下的首次运行：第 1 轮完成 100 次判断（14 个 HTTP 请求，38,384 输入 tokens），第 2 轮请求时免费配额耗尽（HTTP 402，tokens_remaining=4903, tokens_needed=9787），返回 partial SAG2（retrieval_mode=sag2_jev, status=partial）并附 JEV 排序证据。",
+  "checks": {
+    "probe_ok": true,
+    "evidence_present": true,
+    "honest_outcome": true,
+    "not_disguised_as_sag2": true,
+    "jev_metrics_recorded": true,
+    "budget_respected": false,
+    "bm25_comparison": true
+  },
+  "outcome": "real_sag2_partial",
+  "probe": {
+    "status": 200,
+    "tokens_remaining": "57636",
+    "body": "{\"model\":\"jev-1.14.0\",\"answers\":{\"candidate_1\":{\"type\":\"noul\",\"noul\":0.35}},\"usage\":{\"input_tokens\":337,\"output_tokens\":22}}"
+  },
+  "sag2_query": {
+    "ok": true,
+    "elapsed_ms": 78484.2,
+    "status": "partial",
+    "retrieval_mode": "sag2_jev",
+    "message": "SAG2/JEV stopped before completing all rounds; returned partial JEV ranking: decision model unavailable: JEV service returned HTTP 402 Payment Required: {\"error\":{\"type\":\"insufficient_credits\",\"message\":\"Not enough input tokens. Buy tokens at https://jevmodel.org/pricing/\",\"tokens_remaining\":4903,\"tokens_needed\":9787}}",
+    "retrieval_metrics": {
+      "input_tokens": 38384,
+      "judgments": 100,
+      "model": "jev-1.14.0",
+      "model_requests": 14,
+      "output_tokens": 1852,
+      "rounds": 1
+    },
+    "evidence_count": 8,
+    "evidence_urls": [
+      "https://docs.rs/tokio/1.40.0/tokio/task/index.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/index.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/struct.JoinHandle.html",
+      "https://docs.rs/tokio/1.40.0/tokio/runtime/struct.Runtime.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html",
+      "https://docs.rs/tokio/1.40.0/tokio/macro.try_join.html"
+    ],
+    "snapshot_ids": [
+      "snap_bb1c1ca744a1d6580e8df37a"
+    ],
+    "stray_stdout": []
+  },
+  "bm25_query": {
+    "ok": true,
+    "elapsed_ms": 33.2,
+    "status": "success",
+    "retrieval_mode": "bm25",
+    "evidence_count": 8,
+    "evidence_urls": [
+      "https://docs.rs/tokio/1.40.0/tokio/task/struct.LocalSet.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/struct.LocalSet.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/index.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn_blocking.html",
+      "https://docs.rs/tokio/1.40.0/tokio/runtime/struct.Runtime.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/index.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html",
+      "https://docs.rs/tokio/1.40.0/tokio/task/fn.spawn.html"
+    ],
+    "top_url_shared": true
+  }
+}

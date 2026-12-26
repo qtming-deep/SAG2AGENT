@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Request parameters for the `read_doc` tool.",
+  "properties": {
+    "document_id": {
+      "description": "Document identifier from an evidence item's `document_id`.",
+      "type": "string"
+    },
+    "section": {
+      "default": null,
+      "description": "Optional section heading path or heading title; omit to read the whole document.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "snapshot_id": {
+      "default": null,
+      "description": "Optional knowledge snapshot identifier; when provided, the document is only read\nfrom that snapshot.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "document_id"
+  ],
+  "title": "ReadDocRequest",
+  "type": "object"
+}

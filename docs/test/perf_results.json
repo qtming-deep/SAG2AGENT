@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-12-25T05:48:37Z",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "cpu_count": 16,
+    "python": "3.13.16",
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "binary": "target\\release\\sag2agent.exe",
+    "binary_bytes": 16284160,
+    "database_bytes": 98385920,
+    "corpus_documents": 813,
+    "corpus_chunks": 21982,
+    "query_pool": 60
+  },
+  "cold_start_status": {
+    "count": 12,
+    "min_ms": 14.689,
+    "mean_ms": 16.814,
+    "median_ms": 16.701,
+    "p95_ms": 17.847,
+    "p99_ms": 19.452,
+    "max_ms": 19.452
+  },
+  "cold_start_serve_initialize": {
+    "count": 8,
+    "min_ms": 22.136,
+    "mean_ms": 39.085,
+    "median_ms": 24.551,
+    "p95_ms": 102.146,
+    "p99_ms": 102.146,
+    "max_ms": 102.146
+  },
+  "mcp_stdio": {
+    "tools": [
+      "query_docs",
+      "read_doc"
+    ],
+    "query_latency": {
+      "count": 120,
+      "min_ms": 16.869,
+      "mean_ms": 32.623,
+      "median_ms": 31.989,
+      "p95_ms": 47.695,
+      "p99_ms": 51.748,
+      "max_ms": 54.49
+    },
+    "read_doc_latency": {
+      "count": 30,
+      "min_ms": 2.352,
+      "mean_ms": 2.84,
+      "median_ms": 2.85,
+      "p95_ms": 3.289,
+      "p99_ms": 3.47,
+      "max_ms": 3.47
+    },
+    "statuses": {
+      "success": 120
+    },
+    "retrieval_modes": {
+      "bm25": 120
+    },
+    "rss_after_queries_mb": 11.16,
+    "stray_stdout_lines": []
+  },
+  "idle_rss": {
+    "after_initialize_mb": 8.43,
+    "after_3s_idle_mb": 8.43
+  },
+  "cli_search": {
+    "count": 20,
+    "min_ms": 34.113,
+    "mean_ms": 51.724,
+    "median_ms": 50.987,
+    "p95_ms": 70.387,
+    "p99_ms": 78.225,
+    "max_ms": 78.225
+  },
+  "in_process_eval_harness_bm25_latency": {
+    "max": 32.4052,
+    "mean": 16.51348,
+    "p50": 15.1519,
+    "p95": 25.9519,
+    "p99": 32.4052
+  }
+}

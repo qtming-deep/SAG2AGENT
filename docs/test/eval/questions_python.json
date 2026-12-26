@@ -1,0 +1,372 @@
+{
+  "dataset": "sag2agent-eval-v1",
+  "ecosystem": "pypi",
+  "libraries": [
+    {
+      "name": "pydantic",
+      "version": "2.10.0",
+      "source_url": "https://github.com/pydantic/pydantic/tree/v2.10.0"
+    },
+    {
+      "name": "httpx",
+      "version": "0.27.0",
+      "source_url": "https://github.com/encode/httpx/tree/0.27.0"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.115.0",
+      "source_url": "https://github.com/fastapi/fastapi/tree/0.115.0"
+    }
+  ],
+  "questions": [
+    {
+      "id": "py-pydantic-001",
+      "ecosystem": "pypi",
+      "library": "pydantic",
+      "version": "2.10.0",
+      "language": "en",
+      "category": "api",
+      "answerable": true,
+      "question": "In pydantic 2.10.0, which three methods on model classes can be used to parse data, and what input does each accept?",
+      "answer": "`model_validate()` is very similar to `__init__` but takes a dictionary or an object rather than keyword arguments; `model_validate_json()` validates a JSON string or `bytes` object; `model_validate_strings()` takes a (possibly nested) dictionary with string keys and values and validates the data in JSON mode so strings can be coerced into the correct types.",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/pydantic/pydantic/blob/v2.10.0/docs/concepts/models.md",
+          "section_heading": "Validating data",
+          "must_contain": "Pydantic provides three methods on models classes for parsing data:"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-pydantic-002",
+      "ecosystem": "pypi",
+      "library": "pydantic",
+      "version": "2.10.0",
+      "language": "zh",
+      "category": "params",
+      "answerable": true,
+      "question": "在 pydantic 2.10.0 中，`Field` 的 `alias`、`validation_alias` 和 `serialization_alias` 有什么区别？调用 `model_dump()` 时默认会使用别名吗？",
+      "answer": "`alias` 同时用于验证和序列化；`validation_alias` 只在验证时使用，`serialization_alias` 只在序列化时使用。`model_dump()` 的 `by_alias` 关键字参数默认为 `False`，需要显式指定 `by_alias=True` 才会使用别名。",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/pydantic/pydantic/blob/v2.10.0/docs/concepts/fields.md",
+          "section_heading": "Field aliases",
+          "must_contain": "The `alias` parameter is used for both validation _and_ serialization."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-pydantic-003",
+      "ecosystem": "pypi",
+      "library": "pydantic",
+      "version": "2.10.0",
+      "language": "en",
+      "category": "error",
+      "answerable": true,
+      "question": "In pydantic 2.10.0, which exceptions raised inside a validator are converted into a `ValidationError`, and what happens to other exceptions such as `TypeError`?",
+      "answer": "Raising `ValueError` or `AssertionError` (including from `assert ...` statements) inside a validator indicates validation failed, and you can also raise `PydanticCustomError`; these are reported through a `ValidationError`. Any other errors (including `TypeError`) are bubbled up and not wrapped in a `ValidationError`.",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/pydantic/pydantic/blob/v2.10.0/docs/concepts/validators.md",
+          "section_heading": "Handling errors in validators",
+          "must_contain": "Any other errors (including `TypeError`) are bubbled up and not wrapped in a `ValidationError`."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-pydantic-004",
+      "ecosystem": "pypi",
+      "library": "pydantic",
+      "version": "2.10.0",
+      "language": "mixed",
+      "category": "multi_hop",
+      "answerable": true,
+      "question": "在 pydantic 2.10.0 的 HISTORY 中，New Features 为 Linux 系统新增了哪个类型？Packaging 小节把 `pydantic-core` 升级到了哪个版本？",
+      "answer": "2.10.0 在 New Features 中新增了面向 Linux 系统的 `SocketPath` 类型（PR #10378），并在 Packaging 中把 `pydantic-core` 升级到 `v2.27.0`（PR #10825）。",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/pydantic/pydantic/blob/v2.10.0/HISTORY.md",
+          "section_heading": "New Features",
+          "must_contain": "* Add a `SocketPath` type for `linux` systems by @theunkn0wn1 in [#10378](https://github.com/pydantic/pydantic/pull/10378)"
+        },
+        {
+          "source_url": "https://github.com/pydantic/pydantic/blob/v2.10.0/HISTORY.md",
+          "section_heading": "Packaging",
+          "must_contain": "* Bump `pydantic-core` to `v2.27.0` by @sydney-runkle in [#10825](https://github.com/pydantic/pydantic/pull/10825)"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-pydantic-005",
+      "ecosystem": "pypi",
+      "library": "pydantic",
+      "version": "2.10.0",
+      "language": "zh",
+      "category": "multi_hop",
+      "answerable": true,
+      "question": "在 pydantic 2.10.0 中，当模型同时设置了 `alias_generator` 和字段 `Field(alias='lang')` 时哪个别名生效？`alias_priority=1` 与 `alias_priority=2` 分别会产生什么效果？",
+      "answer": "默认情况下，字段上显式设置的 `alias` 优先于 `alias_generator` 生成的别名。`alias_priority=2` 时 alias 不会被别名生成器覆盖；`alias_priority=1` 时 alias 会被别名生成器覆盖；未设置 `alias_priority` 时，设置了 alias 则不被覆盖，未设置 alias 则被生成器覆盖。同样的优先级规则也适用于 `validation_alias` 和 `serialization_alias`。",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/pydantic/pydantic/blob/v2.10.0/docs/concepts/alias.md",
+          "section_heading": "Alias Precedence",
+          "must_contain": "If you specify an `alias` on the [`Field`][pydantic.fields.Field], it will take precedence over the generated alias by default:"
+        },
+        {
+          "source_url": "https://github.com/pydantic/pydantic/blob/v2.10.0/docs/concepts/alias.md",
+          "section_heading": "Alias Priority",
+          "must_contain": "* `alias_priority=2` the alias will *not* be overridden by the alias generator."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "py-pydantic-006",
+      "ecosystem": "pypi",
+      "library": "pydantic",
+      "version": "2.10.0",
+      "language": "en",
+      "category": "api",
+      "answerable": false,
+      "question": "In pydantic 2.10.0, what is the signature of `BaseModel.model_validate_or_none()` and what does it return when validation fails?",
+      "answer": "Unanswerable: pydantic 2.10.0 does not provide a `BaseModel.model_validate_or_none()` method; the documented model parsing methods are `model_validate()`, `model_validate_json()`, and `model_validate_strings()`.",
+      "gold_docs": [],
+      "split": "test"
+    },
+    {
+      "id": "py-httpx-001",
+      "ecosystem": "pypi",
+      "library": "httpx",
+      "version": "0.27.0",
+      "language": "en",
+      "category": "api",
+      "answerable": true,
+      "question": "In httpx 0.27.0, what does `Response.raise_for_status()` do for non-2xx responses and for successful responses?",
+      "answer": "For responses that are not a 2xx success code it raises `HTTPStatusError` (for example `httpx._exceptions.HTTPStatusError: 404 Client Error: Not Found for url: ...`). For successful responses it does not raise; it returns the `Response` instance, allowing inline use.",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/encode/httpx/blob/0.27.0/docs/quickstart.md",
+          "section_heading": "Response Status Codes",
+          "must_contain": "Any successful response codes will return the `Response` instance rather than raising an exception."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-httpx-002",
+      "ecosystem": "pypi",
+      "library": "httpx",
+      "version": "0.27.0",
+      "language": "zh",
+      "category": "params",
+      "answerable": true,
+      "question": "在 httpx 0.27.0 中，当同一个配置项同时出现在 `Client` 和单次请求上时，headers、query parameters、cookies 与其他参数（如 auth）分别如何处理？",
+      "answer": "对于 headers、query parameters 和 cookies，客户端级与请求级的值会合并在一起；对于所有其他参数，请求级的值优先于客户端级的值。",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/encode/httpx/blob/0.27.0/docs/advanced/clients.md",
+          "section_heading": "Merging of configuration",
+          "must_contain": "For headers, query parameters and cookies, the values are combined together."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "py-httpx-003",
+      "ecosystem": "pypi",
+      "library": "httpx",
+      "version": "0.27.0",
+      "language": "en",
+      "category": "error",
+      "answerable": true,
+      "question": "In httpx 0.27.0, which exception is raised when HTTPX cannot acquire a connection from the connection pool within the configured timeout, and which client argument controls the maximum number of allowable connections in the pool?",
+      "answer": "`PoolTimeout` is raised when HTTPX is unable to acquire a connection within the pool timeout. The maximum number of allowable connections in the connection pool is configured by the `limits` argument.",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/encode/httpx/blob/0.27.0/docs/advanced/timeouts.md",
+          "section_heading": "Fine tuning the configuration",
+          "must_contain": "within this time frame, a `PoolTimeout` exception is raised."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "py-httpx-004",
+      "ecosystem": "pypi",
+      "library": "httpx",
+      "version": "0.27.0",
+      "language": "en",
+      "category": "version",
+      "answerable": true,
+      "question": "What was deprecated in httpx 0.27.0, and what is the recommended replacement according to the changelog?",
+      "answer": "The `app=...` shortcut was deprecated; use the explicit style of `transport=httpx.WSGITransport()` or `transport=httpx.ASGITransport()` instead.",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/encode/httpx/blob/0.27.0/CHANGELOG.md",
+          "section_heading": "0.27.0 (21st February, 2024)",
+          "must_contain": "The `app=...` shortcut has been deprecated. Use the explicit style of `transport=httpx.WSGITransport()` or `transport=httpx.ASGITransport()` instead."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-httpx-005",
+      "ecosystem": "pypi",
+      "library": "httpx",
+      "version": "0.27.0",
+      "language": "zh",
+      "category": "cross_section",
+      "answerable": true,
+      "question": "httpx 0.27.0 默认是否读取环境变量中的代理配置？如何分别在 `Client` 和顶层 API 上关闭环境变量（`trust_env`）？",
+      "answer": "默认使用环境变量；要忽略环境变量需将 `trust_env` 设为 `False`：在客户端上使用 `httpx.Client(trust_env=False)`，或在顶层 API 上使用 `httpx.get(\"<url>\", trust_env=False)`。环境变量 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 分别设置 http、https 或所有请求使用的代理。",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/encode/httpx/blob/0.27.0/docs/environment_variables.md",
+          "section_heading": "Environment Variables",
+          "must_contain": "To ignore environment variables, `trust_env` has to be set `False`."
+        },
+        {
+          "source_url": "https://github.com/encode/httpx/blob/0.27.0/docs/environment_variables.md",
+          "section_heading": "`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`",
+          "must_contain": "`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` set the proxy to be used for `http`, `https`, or all requests respectively."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-httpx-006",
+      "ecosystem": "pypi",
+      "library": "httpx",
+      "version": "0.27.0",
+      "language": "en",
+      "category": "params",
+      "answerable": false,
+      "question": "In httpx 0.27.0, what is the default value of the `retry` parameter on `httpx.Client`, and how many times does it retry failed requests?",
+      "answer": "Unanswerable: `httpx.Client` in httpx 0.27.0 has no `retry` parameter. Connection retries are configured on the transport (`HTTPTransport(retries=...)` / `AsyncHTTPTransport(retries=...)`), not as a `retry` argument to `Client`.",
+      "gold_docs": [],
+      "split": "dev"
+    },
+    {
+      "id": "py-fastapi-001",
+      "ecosystem": "pypi",
+      "library": "fastapi",
+      "version": "0.115.0",
+      "language": "en",
+      "category": "api",
+      "answerable": true,
+      "question": "In FastAPI 0.115.0, what happens if you raise an `HTTPException` inside a utility function called by a path operation function?",
+      "answer": "Because `HTTPException` is a normal Python exception that you raise rather than return, it will terminate that request right away and send the HTTP error from the `HTTPException` to the client; the rest of the code in the path operation function will not run.",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/fastapi/fastapi/blob/0.115.0/docs/en/docs/tutorial/handling-errors.md",
+          "section_heading": "Use `HTTPException`",
+          "must_contain": "it will terminate that request right away and send the HTTP error from the `HTTPException` to the client."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "py-fastapi-002",
+      "ecosystem": "pypi",
+      "library": "fastapi",
+      "version": "0.115.0",
+      "language": "zh",
+      "category": "params",
+      "answerable": true,
+      "question": "在 FastAPI 0.115.0 中，如何声明一个必填的查询参数？与默认值为 `None` 的可选查询参数有什么区别？",
+      "answer": "查询参数不声明任何默认值即为必填（例如 `needy: str`）；如果设置默认值为 `None`，则该参数是可选的，默认值为 `None`。",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/fastapi/fastapi/blob/0.115.0/docs/en/docs/tutorial/query-params.md",
+          "section_heading": "Required query parameters",
+          "must_contain": "But when you want to make a query parameter required, you can just not declare any default value:"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-fastapi-003",
+      "ecosystem": "pypi",
+      "library": "fastapi",
+      "version": "0.115.0",
+      "language": "en",
+      "category": "cross_section",
+      "answerable": true,
+      "question": "In FastAPI 0.115.0, what exception does FastAPI raise internally when a request contains invalid data, how do you override its default handler, and what attribute exposes the invalid request body?",
+      "answer": "FastAPI internally raises `RequestValidationError` and includes a default exception handler for it. To override it, import `RequestValidationError` and use it with `@app.exception_handler(RequestValidationError)` to decorate the exception handler, which receives a `Request` and the exception. The `RequestValidationError` contains the `body` it received with invalid data.",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/fastapi/fastapi/blob/0.115.0/docs/en/docs/tutorial/handling-errors.md",
+          "section_heading": "Override request validation exceptions",
+          "must_contain": "When a request contains invalid data, **FastAPI** internally raises a `RequestValidationError`."
+        },
+        {
+          "source_url": "https://github.com/fastapi/fastapi/blob/0.115.0/docs/en/docs/tutorial/handling-errors.md",
+          "section_heading": "Use the `RequestValidationError` body",
+          "must_contain": "The `RequestValidationError` contains the `body` it received with invalid data."
+        }
+      ],
+      "split": "test"
+    },
+    {
+      "id": "py-fastapi-004",
+      "ecosystem": "pypi",
+      "library": "fastapi",
+      "version": "0.115.0",
+      "language": "en",
+      "category": "version",
+      "answerable": true,
+      "question": "What is the highlighted new feature in FastAPI 0.115.0 according to the release notes?",
+      "answer": "FastAPI 0.115.0 adds support for declaring `Query`, `Header`, and `Cookie` parameters with Pydantic models (PR #12199).",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/fastapi/fastapi/blob/0.115.0/docs/en/docs/release-notes.md",
+          "section_heading": "0.115.0",
+          "must_contain": "Now you can declare `Query`, `Header`, and `Cookie` parameters with Pydantic models."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-fastapi-005",
+      "ecosystem": "pypi",
+      "library": "fastapi",
+      "version": "0.115.0",
+      "language": "mixed",
+      "category": "multi_hop",
+      "answerable": true,
+      "question": "在 FastAPI 0.115.0 中，为什么 `/users/me` 必须定义在 `/users/{user_id}` 之前？当路径参数需要包含斜杠（如 `home/johndoe/myfile.txt`）时，应使用什么 path convertor？",
+      "answer": "因为 path operations 按声明顺序求值；如果 `/users/{user_id}` 先声明，它会同样匹配 `/users/me`，并把 `user_id` 当作值为 `\"me\"` 的参数。路径参数需要包含路径时，可使用 Starlette 的路径转换器写成 `/files/{file_path:path}`，其中 `:path` 表示该参数应匹配任意路径。",
+      "gold_docs": [
+        {
+          "source_url": "https://github.com/fastapi/fastapi/blob/0.115.0/docs/en/docs/tutorial/path-params.md",
+          "section_heading": "Order matters",
+          "must_contain": "Because *path operations* are evaluated in order, you need to make sure that the path for `/users/me` is declared before the one for `/users/{user_id}`:"
+        },
+        {
+          "source_url": "https://github.com/fastapi/fastapi/blob/0.115.0/docs/en/docs/tutorial/path-params.md",
+          "section_heading": "Path convertor",
+          "must_contain": "In this case, the name of the parameter is `file_path`, and the last part, `:path`, tells it that the parameter should match any *path*."
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "py-fastapi-006",
+      "ecosystem": "pypi",
+      "library": "fastapi",
+      "version": "0.115.0",
+      "language": "en",
+      "category": "version",
+      "answerable": false,
+      "question": "In FastAPI 0.115.0, how do you enable the built-in rate limiting middleware by setting `rate_limit` on `FastAPI()`?",
+      "answer": "Unanswerable: FastAPI 0.115.0 has no built-in rate limiting feature or `rate_limit` parameter on `FastAPI()`; its documented integrated middlewares and release notes do not describe rate limiting.",
+      "gold_docs": [],
+      "split": "test"
+    }
+  ]
+}

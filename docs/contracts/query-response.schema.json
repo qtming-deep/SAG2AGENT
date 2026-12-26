@@ -1,0 +1,259 @@
+{
+  "$defs": {
+    "EvidenceItem": {
+      "description": "A single traceable piece of technical evidence.",
+      "properties": {
+        "content": {
+          "description": "Verbatim technical content of the evidence.",
+          "type": "string"
+        },
+        "document_id": {
+          "description": "Source document identifier; pass it to `read_doc` to read the original content.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Evidence identifier for auditing and correlation.",
+          "type": "string"
+        },
+        "score": {
+          "description": "Relevance score (higher is more relevant; the negated SQLite FTS5 BM25 score).",
+          "format": "double",
+          "type": "number"
+        },
+        "section": {
+          "description": "Heading path of the section (for example `Guide > Install`).",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "description": "Knowledge snapshot identifier the evidence belongs to.",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "Original source URL of the document.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Heading title of the section containing the evidence.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "document_id",
+        "snapshot_id",
+        "title",
+        "section",
+        "source_url",
+        "content",
+        "score"
+      ],
+      "type": "object"
+    },
+    "Freshness": {
+      "description": "Freshness of the knowledge snapshot.\n\nAutomatic acquisition can verify a source within the revalidation interval or return\na stale snapshot after refresh failure. Manual local snapshots remain unverified.",
+      "oneOf": [
+        {
+          "const": "verified",
+          "description": "The source was checked and matches the local snapshot.",
+          "type": "string"
+        },
+        {
+          "const": "unverified",
+          "description": "Source freshness was not verified during this query, for example for a manual local snapshot.",
+          "type": "string"
+        },
+        {
+          "const": "stale",
+          "description": "The source may have changed since the snapshot was captured.",
+          "type": "string"
+        }
+      ]
+    },
+    "QueryStatus": {
+      "description": "Outcome status of a query or document read.\n\nBusiness outcomes such as `no_evidence` and `ambiguous` are normal structured\nresults, not protocol errors. System-level failures use JSON-RPC errors.",
+      "oneOf": [
+        {
+          "const": "success",
+          "description": "Evidence was returned.",
+          "type": "string"
+        },
+        {
+          "const": "partial",
+          "description": "Only partial evidence was returned, for example because a bounded SAG2 run stopped early.",
+          "type": "string"
+        },
+        {
+          "const": "no_evidence",
+          "description": "No sufficiently relevant evidence was found.",
+          "type": "string"
+        },
+        {
+          "const": "ambiguous",
+          "description": "The request cannot be resolved without more information (for example a missing\nlibrary or a library name present in multiple ecosystems).",
+          "type": "string"
+        },
+        {
+          "const": "unavailable",
+          "description": "Required knowledge or a remote service is currently unavailable.",
+          "type": "string"
+        },
+        {
+          "const": "error",
+          "description": "System error (protocol-level failures are reported as JSON-RPC errors instead).",
+          "type": "string"
+        }
+      ]
+    },
+    "RetrievalMetrics": {
+      "description": "Measured work for a JEV-enabled retrieval run.",
+      "properties": {
+        "input_tokens": {
+          "description": "Input token count reported by the service, if available.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "judgments": {
+          "description": "Number of candidate judgments actually completed.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "model": {
+          "description": "Model identifier reported by the decision service, if any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_requests": {
+          "description": "Number of remote decision requests actually sent.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "output_tokens": {
+          "description": "Output token count reported by the service, if available.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rounds": {
+          "description": "Number of scoring rounds actually completed.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rounds",
+        "judgments",
+        "model_requests"
+      ],
+      "type": "object"
+    },
+    "RetrievalMode": {
+      "description": "Retrieval mode that produced the evidence.\n\nThe mode reflects work that actually ran. BM25 is used directly when JEV is disabled\nor as the explicit fallback when a SAG2/JEV request cannot complete.",
+      "oneOf": [
+        {
+          "const": "bm25",
+          "description": "Basic BM25 retrieval, including disclosed fallback when SAG2/JEV is unavailable.",
+          "type": "string"
+        },
+        {
+          "const": "sag2_jev",
+          "description": "SAG2 multi-hop retrieval with evidence judged by the configured JEV provider.",
+          "type": "string"
+        }
+      ]
+    },
+    "VersionMatch": {
+      "description": "How the resolved version matches the requested version.",
+      "oneOf": [
+        {
+          "const": "exact",
+          "description": "The requested exact version was found.",
+          "type": "string"
+        },
+        {
+          "const": "latest",
+          "description": "The request omitted a version or asked for `latest`, and the latest indexed version was used.",
+          "type": "string"
+        },
+        {
+          "const": "none",
+          "description": "No version could be resolved (for example, no evidence was returned).",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Response of the `query_docs` tool.",
+  "properties": {
+    "evidence": {
+      "description": "Evidence ordered by descending relevance.",
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "type": "array"
+    },
+    "freshness": {
+      "$ref": "#/$defs/Freshness",
+      "description": "Freshness of the knowledge snapshot."
+    },
+    "library": {
+      "description": "Technical library package name that was queried.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "message": {
+      "description": "Optional explanation for the caller (for example why `no_evidence` was returned).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resolved_version": {
+      "description": "Exact knowledge version the evidence was retrieved from.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retrieval_id": {
+      "description": "Identifier of this retrieval run.",
+      "type": "string"
+    },
+    "retrieval_metrics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RetrievalMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Actual SAG2/JEV work counts and remote model usage, when judging ran."
+    },
+    "retrieval_mode": {
+      "$ref": "#/$defs/RetrievalMode",
+      "description": "Retrieval mode reported by the completed query; `sag2_jev` includes successful judging."
+    },
+    "status": {
+      "$ref": "#/$defs/QueryStatus",
+      "description": "Outcome status of the query."
+    },
+    "version_match": {
+      "$ref": "#/$defs/VersionMatch",
+      "description": "How the resolved version matches the request."
+    }
+  },
+  "required": [
+    "status",
+    "retrieval_id",
+    "version_match",
+    "freshness",
+    "retrieval_mode",
+    "evidence"
+  ],
+  "title": "QueryResponse",
+  "type": "object"
+}
