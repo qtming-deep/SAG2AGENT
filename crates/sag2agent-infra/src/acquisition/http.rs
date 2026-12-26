@@ -43,9 +43,12 @@ pub enum HttpError {
     /// A resolved address is local, private, reserved, or otherwise non-public.
     #[error("host resolved to a non-public address")]
     NonPublicAddress,
-    /// Request or body read failed.
+    /// Request or body read failed before receiving a definitive response status.
     #[error("HTTPS request failed")]
     Transport,
+    /// Request timed out before receiving a definitive response status.
+    #[error("HTTPS request timed out")]
+    Timeout,
     /// Server attempted a redirect; redirects are not followed.
     #[error("HTTP redirects are disabled for protected requests")]
     Redirect,
@@ -156,11 +159,24 @@ async fn send_and_read(
         );
         let response = match request.send().await {
             Ok(response) => response,
-            Err(_) if attempt == 0 => {
-                tokio::time::sleep(MAX_RETRY_DELAY).await;
+            Err(error) if attempt == 0 => {
+                let delay = if error.is_timeout() {
+                    Duration::ZERO
+                } else {
+                    MAX_RETRY_DELAY
+                };
+                if !delay.is_zero() {
+                    tokio::time::sleep(delay).await;
+                }
                 continue;
             }
-            Err(_) => return Err(HttpError::Transport),
+            Err(error) => {
+                return Err(if error.is_timeout() {
+                    HttpError::Timeout
+                } else {
+                    HttpError::Transport
+                });
+            }
         };
         let status = response.status();
         tracing::debug!(host, %status, "public technical source responded");

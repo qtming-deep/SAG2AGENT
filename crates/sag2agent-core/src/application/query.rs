@@ -431,13 +431,10 @@ impl<'a> QueryDocs<'a> {
             library: Some(plan.library_name),
             resolved_version: Some(plan.entry.version),
             version_match: plan.version_match,
-            // 远程 JEV 判定即意味着该证据已在本次查询中与来源校验；
-            // 仅本地 BM25 快照且未走自动采集时，保留 Unverified。
-            freshness: if mode == RetrievalMode::Sag2Jev && execution.complete {
-                Freshness::Verified
-            } else {
-                Freshness::Unverified
-            },
+            // 时效性是来源校验维度，不能由 JEV 检索成功推导：
+            // 只有本次查询实际完成官方来源校验/条件重验证时，才由调用方通过
+            // 显式 acquisition metadata 提升为 Verified；其余一律 Unverified。
+            freshness: Freshness::Unverified,
             retrieval_mode: mode,
             evidence: shown_evidence,
             retrieval_metrics: metrics,

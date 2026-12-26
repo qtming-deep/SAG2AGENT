@@ -2,7 +2,7 @@
 
 本地优先的技术文档检索引擎。Coding Agent 可以按项目依赖版本查询官方文档，再通过快照读取原文。默认使用 SQLite FTS5 与 BM25，可选本地或远程 JEV。
 
-**Pre-Alpha** · Windows x64 便携包已发布在 `target/dist/SAG2Agent-MCP-v0.1.0-alpha-win-x64.zip`，SHA-256 `14aa681891600df109a38e896f032c1c41f3a83e5c796eac2fe374ce78785206`。解压后按包内 `QUICKSTART.md` 操作；真实宿主与本地模型验收记录见 [ALPHA-01 验收](docs/delivery/002-alpha-acceptance.md)。
+**Pre-Alpha** · Windows x64 便携包构建于 `target/dist/SAG2Agent-MCP-v0.1.0-alpha-win-x64.zip`（本地构建与内部验收通过，GitHub Release 尚未发布），SHA-256 `6886ad5189e404280f2985adc3f69b0400cd1e2578204ec2a56b1022120275e3`。解压后按包内 `QUICKSTART.md` 操作；真实宿主与本地模型验收记录见 [ALPHA-02 验收](docs/delivery/002-alpha-acceptance.md)。
 
 ## 最快试用（v0.1.0-alpha 便携包）
 
@@ -53,7 +53,7 @@ $data = Join-Path $PWD 'target/demo-data'
 python tests/e2e/e2e_scenarios.py --scenario A B C D E G
 ```
 
-场景 A 建立其他场景需要的快照。F 使用真实模型，H 调用真实宿主，涉及凭据与费用时须先获授权。只运行所需场景。最新结果在 `target/e2e_results.json`，只包含该次执行的场景。
+场景 A 建立其他场景需要的快照。F 使用真实模型，H 调用真实宿主，涉及凭据与费用时须先获授权。只运行所需场景。默认输出为 `target/e2e_results.json`，只包含该次执行的场景。
 
 - `tests/e2e/acquire_fresh.py` 准备真实采集的热缓存，`tests/e2e/perf_bench.py` 测量进程与 MCP 性能。
 - `tests/eval/build_corpus.py` 构建评测语料。用 `cargo run --release --locked -p sag2agent-cli --example eval_harness -- --help` 查看题集和输出参数。固定问题与历史证据在 [docs/test](docs/test/)。

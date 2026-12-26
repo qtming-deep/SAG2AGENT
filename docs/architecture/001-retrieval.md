@@ -30,7 +30,7 @@ M1 的本地文档索引与快照是 M2 自动采集和 M3 多跳检索的共同
 
 ## 隔离与资源限制
 
-- `SqliteStore` 仅持有数据库路径，每次操作建立独立连接，避免跨线程共享 `Connection`；连接启用 WAL、`synchronous=NORMAL`、`foreign_keys=ON`、`busy_timeout=5000`。
+- `SqliteStore` 通过互斥锁共享延迟初始化的只读检索连接，写入使用独立连接。写连接启用 WAL、`synchronous=NORMAL`、`foreign_keys=ON`、`busy_timeout=5000`。
 - MCP 工具处理器通过 `tokio::task::spawn_blocking` 执行 SQLite 操作，不阻塞异步运行时工作线程。
 - 单文档上限 `MAX_DOCUMENT_BYTES = 5 MiB`：CLI 在读取文件内容前先检查 `metadata` 文件大小并拒绝非普通文件，超限时在读入内存前失败；应用用例层再次校验字节数。
 - HTML 解析前用非递归遍历检查 DOM 嵌套深度，超过 200 层返回解析错误，防止 `htmd` 递归遍历导致栈溢出。

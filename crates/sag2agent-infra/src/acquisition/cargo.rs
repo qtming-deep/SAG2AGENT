@@ -318,10 +318,9 @@ fn workspace_manifests(root: &Path, root_manifest: &TomlValue) -> Result<Vec<Pat
         }
         return Ok(manifests.into_iter().collect());
     };
-    let members = workspace
-        .get("members")
-        .and_then(TomlValue::as_array)
-        .ok_or_else(|| "workspace.members must be an array".to_string())?;
+    // 虚拟 workspace 允许省略 `members`（此时仅根目录自身参与解析），
+    // 同时存在 `[package]` 时也不需要显式 `members`。
+    let members = workspace.get("members").and_then(TomlValue::as_array);
     let excluded = workspace
         .get("exclude")
         .and_then(TomlValue::as_array)
@@ -329,7 +328,7 @@ fn workspace_manifests(root: &Path, root_manifest: &TomlValue) -> Result<Vec<Pat
         .flatten()
         .filter_map(TomlValue::as_str)
         .collect::<Vec<_>>();
-    for member in members.iter().filter_map(TomlValue::as_str) {
+    for member in members.into_iter().flatten().filter_map(TomlValue::as_str) {
         for path in expand_member_pattern(root, member)? {
             let relative = path
                 .strip_prefix(root)
@@ -888,6 +887,26 @@ mod tests {
             .unwrap_err()
             .contains("no locked")
         );
+    }
+
+    #[test]
+    fn resolves_virtual_workspace_without_explicit_members() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
+        fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\n\n[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\ntokio = \"=1.40.0\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            "version = 4\n\n[[package]]\nname = \"app\"\nversion = \"0.1.0\"\ndependencies = [\"tokio\"]\n\n[[package]]\nname = \"tokio\"\nversion = \"1.40.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n",
+        )
+        .unwrap();
+        let resolved = CargoProjectResolver
+            .resolve_for_version(root, None, None, "tokio")
+            .unwrap();
+        assert_eq!(resolved.version, "1.40.0");
     }
 
     #[test]

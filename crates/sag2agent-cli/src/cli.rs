@@ -19,9 +19,11 @@ use sag2agent_retrieval::bm25::{Bm25Config, Bm25Retriever};
 
 use crate::{admin, mcp};
 
+/// 便携发行包标记文件；存在时表示程序位于便携目录，知识库应位于程序同级的 `.sag2agent-data`。
+pub(crate) const PORTABLE_MARKER_FILE: &str = "PORTABLE.txt";
 /// 默认数据目录名（位于用户主目录下）。
-const DEFAULT_DATA_DIR_NAME: &str = ".sag2agent";
-const PORTABLE_DATA_DIR_NAME: &str = ".sag2agent-data";
+pub(crate) const DEFAULT_DATA_DIR_NAME: &str = ".sag2agent";
+pub(crate) const PORTABLE_DATA_DIR_NAME: &str = ".sag2agent-data";
 /// 知识库数据库文件名。
 pub(crate) const DATABASE_FILE_NAME: &str = "knowledge.db";
 
@@ -33,7 +35,7 @@ pub(crate) const DATABASE_FILE_NAME: &str = "knowledge.db";
     about = "SAG2Agent-MCP：本地优先的技术知识检索引擎（自动采集、可选 SAG2/JEV）"
 )]
 pub struct Cli {
-    /// 知识库数据目录（默认 `~/.sag2agent`，可用 `SAG2AGENT_DATA_DIR` 覆盖）
+    /// 知识库数据目录（优先级：--data-dir > `SAG2AGENT_DATA_DIR` > 便携模式 `.sag2agent-data` > `~/.sag2agent`）
     #[arg(long, global = true, env = "SAG2AGENT_DATA_DIR", value_name = "DIR")]
     pub data_dir: Option<PathBuf>,
     /// 子命令。
@@ -178,7 +180,31 @@ impl Cli {
     }
 }
 
+/// 解析数据目录，优先级固定为：
+/// 1. `--data-dir` 显式参数；
+/// 2. `SAG2AGENT_DATA_DIR` 环境变量（clap `env` 注入到 `explicit`）；
+/// 3. 便携发行包（程序目录存在 `PORTABLE.txt`）→ 程序目录下的 `.sag2agent-data`；
+/// 4. 普通安装模式 → 主目录下的 `.sag2agent`。
+///
+/// 普通安装模式与便携模式严格区分：不会因二进制位于某个目录就静默切换知识库；
+/// 便携模式不依赖 `HOME` 或 `USERPROFILE`。
 fn resolve_data_dir(explicit: Option<PathBuf>) -> Result<PathBuf, CliError> {
+    let exe_dir = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_path_buf));
+    let home = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from);
+    resolve_data_dir_with(explicit, exe_dir.as_deref(), home.as_deref())
+}
+
+/// 纯函数形式的目录解析，便于在不修改进程环境的前提下验证优先级。
+fn resolve_data_dir_with(
+    explicit: Option<PathBuf>,
+    exe_dir: Option<&Path>,
+    home: Option<&Path>,
+) -> Result<PathBuf, CliError> {
     if let Some(dir) = explicit {
         if dir.as_os_str().is_empty() {
             return Err(CliError::InvalidInput(
@@ -187,24 +213,16 @@ fn resolve_data_dir(explicit: Option<PathBuf>) -> Result<PathBuf, CliError> {
         }
         return Ok(dir);
     }
-    let home = std::env::var_os("HOME")
-        .or_else(|| std::env::var_os("USERPROFILE"))
-        .filter(|value| !value.is_empty())
-        .ok_or_else(|| {
-            CliError::InvalidInput(
-                "cannot determine home directory; pass --data-dir or set SAG2AGENT_DATA_DIR"
-                    .to_string(),
-            )
-        })?;
-    // 便携发行包必须把知识库放在程序所在目录，避免依赖用户主目录的隐式状态。
-    let portable_data_dir = std::env::current_exe().ok().and_then(|exe| {
-        exe.parent()
-            .map(|parent| parent.join(PORTABLE_DATA_DIR_NAME))
-    });
-    if let Some(dir) = portable_data_dir {
-        return Ok(dir);
+    if let Some(dir) = exe_dir.filter(|dir| dir.join(PORTABLE_MARKER_FILE).is_file()) {
+        return Ok(dir.join(PORTABLE_DATA_DIR_NAME));
     }
-    Ok(PathBuf::from(home).join(DEFAULT_DATA_DIR_NAME))
+    let home = home.ok_or_else(|| {
+        CliError::InvalidInput(
+            "cannot determine home directory; pass --data-dir or set SAG2AGENT_DATA_DIR"
+                .to_string(),
+        )
+    })?;
+    Ok(home.join(DEFAULT_DATA_DIR_NAME))
 }
 
 fn run_ingest(store: &SqliteStore, args: IngestArgs) -> Result<(), CliError> {
@@ -355,5 +373,47 @@ fn file_url(path: &Path) -> String {
         format!("file://{trimmed}")
     } else {
         format!("file:///{trimmed}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolve_explicit_data_dir_takes_priority_over_portable_and_home() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(tmp.path().join(PORTABLE_MARKER_FILE), "portable\n").unwrap();
+        let explicit = tmp.path().join("explicit-db");
+        assert_eq!(
+            resolve_data_dir_with(
+                Some(explicit.clone()),
+                Some(tmp.path()),
+                Some(Path::new("/home/user"))
+            )
+            .unwrap(),
+            explicit
+        );
+        assert!(resolve_data_dir_with(Some(PathBuf::new()), Some(tmp.path()), None).is_err());
+    }
+
+    #[test]
+    fn portable_mode_does_not_require_home_or_userprofile() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(tmp.path().join(PORTABLE_MARKER_FILE), "portable\n").unwrap();
+        assert_eq!(
+            resolve_data_dir_with(None, Some(tmp.path()), None).unwrap(),
+            tmp.path().join(PORTABLE_DATA_DIR_NAME)
+        );
+    }
+
+    #[test]
+    fn non_portable_exe_uses_home_without_silently_switching() {
+        let tmp = tempfile::tempdir().unwrap();
+        assert_eq!(
+            resolve_data_dir_with(None, Some(tmp.path()), Some(Path::new("/home/user"))).unwrap(),
+            Path::new("/home/user").join(DEFAULT_DATA_DIR_NAME)
+        );
+        assert!(resolve_data_dir_with(None, Some(tmp.path()), None).is_err());
     }
 }

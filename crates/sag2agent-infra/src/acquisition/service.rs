@@ -1,6 +1,7 @@
 //! Autonomous exact-version acquisition from Cargo.lock, crates.io, and docs.rs.
 
 use std::path::Path;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use chrono::{Duration as ChronoDuration, Utc};
@@ -33,6 +34,12 @@ const MAX_LEASE_WAIT_ATTEMPTS: usize = 150;
 const ARCHIVE_HOST: &str = "docs.rs";
 const SUCCESS_REVALIDATION_INTERVAL: ChronoDuration = ChronoDuration::minutes(15);
 const FAILURE_RETRY_INTERVAL: ChronoDuration = ChronoDuration::seconds(30);
+/// 已索引快照超过 15 分钟重验证周期后，允许后台刷新的软宽限窗口。
+/// 前台查询在此窗口内仍同步重验证，避免刚过边界的查询返回未验证结果；
+/// 超过宽限窗口后前台立即返回本地快照并标 `Unverified`，由后台完成条件重验证。
+const STALE_WHILE_REVALIDATE_GRACE: ChronoDuration = ChronoDuration::seconds(30);
+/// 进程内允许的并发后台条件重验证上限。
+const MAX_BACKGROUND_REFRESHES: usize = 3;
 
 /// 自动采集支持的官方文档来源类型。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -135,16 +142,40 @@ pub enum AcquisitionError {
 }
 
 /// Acquires exact-version Rust crate documentation on demand and reuses immutable local snapshots.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Clone)]
 pub struct AutomaticKnowledgeAcquirer {
     chunking: ChunkingConfig,
+    in_flight: Arc<Mutex<std::collections::HashSet<String>>>,
+}
+
+impl Default for AutomaticKnowledgeAcquirer {
+    fn default() -> Self {
+        Self::new(ChunkingConfig::default())
+    }
+}
+
+// 任务被取消或提前退出时也必须归还名额，否则常驻 MCP 服务会永久停止刷新。
+struct RefreshSlot {
+    in_flight: Arc<Mutex<std::collections::HashSet<String>>>,
+    key: String,
+}
+
+impl Drop for RefreshSlot {
+    fn drop(&mut self) {
+        if let Ok(mut active) = self.in_flight.lock() {
+            active.remove(&self.key);
+        }
+    }
 }
 
 impl AutomaticKnowledgeAcquirer {
     /// Create an acquirer with the project chunking policy.
     #[must_use]
-    pub const fn new(chunking: ChunkingConfig) -> Self {
-        Self { chunking }
+    pub fn new(chunking: ChunkingConfig) -> Self {
+        Self {
+            chunking,
+            in_flight: Arc::new(Mutex::new(std::collections::HashSet::new())),
+        }
     }
 
     /// Resolve a Cargo project or explicit crate, validate the docs.rs archive, and publish it.
@@ -192,6 +223,55 @@ impl AutomaticKnowledgeAcquirer {
         requested_version: Option<&str>,
         query: &str,
     ) -> Result<AcquisitionResult, AcquisitionError> {
+        self.acquire_with_refresh_mode(
+            store,
+            project_root,
+            requested_ecosystem,
+            requested_library,
+            requested_version,
+            query,
+            true,
+        )
+        .await
+    }
+
+    /// 显式同步入口：禁用后台重验证，确保命令返回时来源状态已完成校验。
+    ///
+    /// # Errors
+    ///
+    /// 返回 [`AcquisitionError`] 表示解析歧义、非法输入、存储失败或来源不可用。
+    pub async fn acquire_without_background_refresh(
+        &self,
+        store: &SqliteStore,
+        project_root: Option<&Path>,
+        requested_ecosystem: Option<&str>,
+        requested_library: Option<&str>,
+        requested_version: Option<&str>,
+        query: &str,
+    ) -> Result<AcquisitionResult, AcquisitionError> {
+        self.acquire_with_refresh_mode(
+            store,
+            project_root,
+            requested_ecosystem,
+            requested_library,
+            requested_version,
+            query,
+            false,
+        )
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn acquire_with_refresh_mode(
+        &self,
+        store: &SqliteStore,
+        project_root: Option<&Path>,
+        requested_ecosystem: Option<&str>,
+        requested_library: Option<&str>,
+        requested_version: Option<&str>,
+        query: &str,
+        allow_background_refresh: bool,
+    ) -> Result<AcquisitionResult, AcquisitionError> {
         if project_root.is_none()
             && requested_version
                 .map(str::trim)
@@ -211,13 +291,15 @@ impl AutomaticKnowledgeAcquirer {
                 query,
             )
             .await?;
-        self.acquire_resolved(store, target).await
+        self.acquire_resolved(store, target, allow_background_refresh)
+            .await
     }
 
     async fn acquire_resolved(
         &self,
         store: &SqliteStore,
         target: ResolvedTarget,
+        allow_background_refresh: bool,
     ) -> Result<AcquisitionResult, AcquisitionError> {
         let source = source_url_for(
             &target.library.ecosystem,
@@ -243,8 +325,100 @@ impl AutomaticKnowledgeAcquirer {
         if let Some(cached) = self.cached_source_result(store, &target, &state).await? {
             return Ok(cached);
         }
+        if allow_background_refresh
+            && state.indexed
+            && state.last_status.as_deref() != Some("error")
+            && state.last_checked_at.as_deref().is_some_and(|checked_at| {
+                chrono::DateTime::parse_from_rfc3339(checked_at).is_ok_and(|parsed| {
+                    let age = Utc::now().signed_duration_since(parsed.with_timezone(&Utc));
+                    age > SUCCESS_REVALIDATION_INTERVAL + STALE_WHILE_REVALIDATE_GRACE
+                })
+            })
+        {
+            return self
+                .refresh_in_background(store, target, &source_url, &source, &state)
+                .await;
+        }
         self.with_sync_lease(store, target, &source_url, &source, &state)
             .await
+    }
+
+    /// 过期本地快照先返回给前台，并由后台唯一任务执行条件重验证。
+    async fn refresh_in_background(
+        &self,
+        store: &SqliteStore,
+        target: ResolvedTarget,
+        source_url: &str,
+        source: &Url,
+        state: &SourceState,
+    ) -> Result<AcquisitionResult, AcquisitionError> {
+        let key = format!(
+            "refresh_{}",
+            crate::sqlite::stable_id(
+                "src",
+                &[
+                    target.library.ecosystem.as_str(),
+                    &target.library.name,
+                    target.version.as_str(),
+                    source_url,
+                ],
+            )
+        );
+        let (slot, message) = self.reserve_refresh(key);
+        if let Some(slot) = slot {
+            let acquirer = self.clone();
+            let store = store.clone();
+            let refresh_target = target.clone();
+            let refresh_url = source_url.to_string();
+            let refresh_source = source.clone();
+            let refresh_state = state.clone();
+            tokio::spawn(async move {
+                let _slot = slot;
+                let result = acquirer
+                    .with_sync_lease(
+                        &store,
+                        refresh_target,
+                        &refresh_url,
+                        &refresh_source,
+                        &refresh_state,
+                    )
+                    .await;
+                if let Err(error) = result {
+                    tracing::warn!("background documentation revalidation failed: {error}");
+                }
+            });
+        }
+        self.existing_snapshot(
+            store,
+            target,
+            Freshness::Unverified,
+            Some(message.to_string()),
+        )
+        .await
+    }
+
+    fn reserve_refresh(&self, key: String) -> (Option<RefreshSlot>, &'static str) {
+        const ACTIVE: &str = "background source revalidation in progress";
+        let Ok(mut active) = self.in_flight.lock() else {
+            return (None, "background source revalidation unavailable");
+        };
+        if active.contains(&key) {
+            return (None, ACTIVE);
+        }
+        if active.len() >= MAX_BACKGROUND_REFRESHES {
+            return (
+                None,
+                "background source revalidation deferred: capacity reached",
+            );
+        }
+        active.insert(key.clone());
+        (
+            Some(RefreshSlot {
+                in_flight: Arc::clone(&self.in_flight),
+                key,
+            }),
+            ACTIVE,
+        )
     }
 
     async fn cached_source_result(
@@ -1108,6 +1282,21 @@ mod tests {
             })
             .unwrap();
         (directory, store, target)
+    }
+
+    // 防止高并发过期查询穿透后台限额，以及任务取消后永久占用名额。
+    #[test]
+    fn refresh_slots_are_shared_deduplicated_and_released() {
+        let service = AutomaticKnowledgeAcquirer::default();
+        let other = service.clone();
+        let first = service.reserve_refresh("tokio".into()).0.unwrap();
+        assert!(other.reserve_refresh("tokio".into()).0.is_none());
+        let _active: Vec<_> = (1..MAX_BACKGROUND_REFRESHES)
+            .map(|n| other.reserve_refresh(n.to_string()).0.unwrap())
+            .collect();
+        assert!(service.reserve_refresh("serde".into()).0.is_none());
+        drop(first);
+        assert!(other.reserve_refresh("serde".into()).0.is_some());
     }
 
     #[test]

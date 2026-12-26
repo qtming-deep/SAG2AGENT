@@ -18,7 +18,7 @@ use sag2agent_core::domain::retrieval::Freshness;
 use sag2agent_infra::acquisition::{AcquisitionError, AutomaticKnowledgeAcquirer};
 use sag2agent_infra::sqlite::{CleanOptions, SqliteStore, StoreDiagnostics};
 
-use crate::cli::{CliError, DATABASE_FILE_NAME};
+use crate::cli::{CliError, DATABASE_FILE_NAME, PORTABLE_DATA_DIR_NAME, PORTABLE_MARKER_FILE};
 
 /// MCP 配置中的服务名称。
 const SERVER_NAME: &str = "sag2agent";
@@ -152,9 +152,25 @@ pub fn run_init(data_dir: &Path, args: &InitArgs) -> Result<(), CliError> {
         return Err(CliError::InvalidInput(USER_SCOPE_CONFIRMATION.to_string()));
     }
     let project_root = absolutize(&args.project_root)?;
-    let data_dir_absolute = absolutize(data_dir)?;
-    let data_dir = data_dir_absolute.as_path();
     let binary = resolve_binary(args.binary.as_deref())?;
+    // 便携发行包中 `init` 默认数据目录已由 `resolve_data_dir()` 解析为程序同级 `.sag2agent-data`；
+    // 宿主配置显式传入该路径，避免宿主服务进程在缺少 HOME/USERPROFILE 时切到主目录或空库。
+    let data_dir = if binary
+        .parent()
+        .is_some_and(|dir| dir.join(PORTABLE_MARKER_FILE).is_file())
+    {
+        // 便携发行包：宿主配置必须显式指向程序同级 `.sag2agent-data`，
+        // 否则宿主服务进程在缺少 HOME/USERPROFILE 时会切到不同数据目录。
+        absolutize(
+            &binary
+                .parent()
+                .unwrap_or(Path::new("."))
+                .join(PORTABLE_DATA_DIR_NAME),
+        )?
+    } else {
+        absolutize(data_dir)?
+    };
+    let data_dir = data_dir.as_path();
     let database_path = data_dir.join(DATABASE_FILE_NAME);
     let database_existed = database_path.exists();
     if !args.dry_run {
@@ -282,7 +298,7 @@ async fn sync_target(
     }
     let started = Instant::now();
     let result = acquirer
-        .acquire_library(
+        .acquire_without_background_refresh(
             store,
             None,
             Some(&target.ecosystem),

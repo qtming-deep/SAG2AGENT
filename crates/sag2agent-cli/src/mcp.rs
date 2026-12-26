@@ -41,18 +41,21 @@ const SERVER_NAME: &str = "sag2agent";
 
 /// 服务器说明：明确检索模式与工具使用方式。
 const SERVER_INSTRUCTIONS: &str = "Local-first technical knowledge retrieval backed by SQLite FTS5. \
-For Rust projects, query_docs can resolve a crate from Cargo.toml/Cargo.lock, fetch the exact-version \
-official docs.rs archive when not already fresh, then return traceable evidence. Pass project_root only when \
-you authorize reading that project directory; otherwise provide library and optionally an exact version or 'latest'. \
-Remote System One Noul JEV is disabled unless explicitly enabled in environment configuration. When enabled, \
-SAG2/JEV runs with bounded budgets; any failure is disclosed and falls back to BM25. Use read_doc with \
+query_docs supports crates.io (Rust), pypi (Python) and npm (JavaScript/TypeScript) exact-version \
+official documentation. Pass project_root to resolve the dependency version from Cargo.toml/Cargo.lock \
+(Rust), pyproject.toml/requirements.txt (Python), or package.json/package-lock.json (npm); otherwise provide \
+library, ecosystem and an exact version or 'latest'. query_docs reuses or automatically acquires official \
+exact-version documentation; no API key is required. Optional local or remote JEV can be enabled in \
+environment configuration; when disabled, BM25 is used and reported honestly. Use read_doc with \
 document_id and snapshot_id to read the original evidence.";
 
 /// `query_docs` 工具描述。
-const QUERY_DOCS_DESCRIPTION: &str = "Search technical documentation and return traceable evidence (document_id, snapshot_id, \
-section, source_url, content). For Rust crates, optionally provide project_root to resolve an exact Cargo.lock \
-version and automatically reuse or acquire official docs.rs documentation. Remote System One Noul JEV is opt-in; \
-when disabled or unavailable the response explicitly reports BM25 fallback. Provide library for a direct crate query.";
+const QUERY_DOCS_DESCRIPTION: &str = "Search technical documentation for a specific library and version, \
+returning traceable evidence (document_id, snapshot_id, section, source_url, content). Supply project_root \
+to resolve the exact version from the project's lockfile/manifest (Cargo.lock, requirements.txt/pyproject.toml, \
+package.json/package-lock.json), or supply library, ecosystem (crates.io/pypi/npm) and an exact version or \
+'latest'. Official documentation is reused or automatically acquired without any API key; responses report \
+Freshness, version_match and retrieval_mode honestly. Use read_doc to read the full original document or section.";
 
 /// `read_doc` 工具描述。
 const READ_DOC_DESCRIPTION: &str = "Read the original indexed document or a specific section by document_id \
@@ -62,6 +65,8 @@ const READ_DOC_DESCRIPTION: &str = "Read the original indexed document or a spec
 #[derive(Clone)]
 pub struct KnowledgeServer {
     store: Arc<SqliteStore>,
+    // 所有请求和服务克隆共用同一组后台重验名额及来源去重记录。
+    acquirer: AutomaticKnowledgeAcquirer,
     judge: Option<Arc<SystemOneNoulJudge>>,
     tools: Arc<[Tool]>,
 }
@@ -72,6 +77,7 @@ impl KnowledgeServer {
     pub fn new(store: Arc<SqliteStore>, judge: Option<Arc<SystemOneNoulJudge>>) -> Self {
         Self {
             store,
+            acquirer: AutomaticKnowledgeAcquirer::default(),
             judge,
             tools: vec![
                 build_tool::<QueryRequest, QueryResponse>("query_docs", QUERY_DOCS_DESCRIPTION),
@@ -96,10 +102,18 @@ impl KnowledgeServer {
             QueryPreparation::Ready(plan) => plan,
             QueryPreparation::Finished(response) => return structured_response(response),
         };
-        let execution = if let Some(judge) = self.judge.as_deref() {
-            match Sag2Retriever::new(self.store.as_ref(), judge, Sag2Config::from_env())
-                .retrieve(&plan.snapshot_id, &plan.query)
-                .await
+        // BM25 路径在一次阻塞任务中完成检索、证据组装与审计记录，
+        // prepare 仍独立执行，检索与 complete 之间无需再切换任务。
+        let mut response = if self.judge.is_none() {
+            complete_bm25_query(Arc::clone(&self.store), plan).await?
+        } else {
+            let execution = match Sag2Retriever::new(
+                self.store.as_ref(),
+                self.judge.as_deref().expect("judge present"),
+                Sag2Config::from_env(),
+            )
+            .retrieve(&plan.snapshot_id, &plan.query)
+            .await
             {
                 Ok(execution) => execution,
                 Err(RetrievalError::InvalidQuery) => {
@@ -113,11 +127,9 @@ impl KnowledgeServer {
                     return structured_response(response);
                 }
                 Err(error) => return Err(retrieval_error(&error)),
-            }
-        } else {
-            retrieve_bm25(Arc::clone(&self.store), plan.clone()).await?
+            };
+            complete_query(Arc::clone(&self.store), plan, execution).await?
         };
-        let mut response = complete_query(Arc::clone(&self.store), plan, execution).await?;
         metadata.apply(&mut response);
         structured_response(response)
     }
@@ -132,7 +144,8 @@ impl KnowledgeServer {
         if !auto_acquire_enabled() {
             return offline_project_root_resolution(Arc::clone(&self.store), request).await;
         }
-        let result = AutomaticKnowledgeAcquirer::default()
+        let result = self
+            .acquirer
             .acquire_library(
                 self.store.as_ref(),
                 request.project_root.as_deref().map(Path::new),
@@ -499,23 +512,30 @@ async fn complete_query(
     .map_err(|error| query_error(&error))
 }
 
-async fn retrieve_bm25(
+/// 在单个阻塞任务内完成纯 BM25 检索与响应组装。
+async fn complete_bm25_query(
     store: Arc<SqliteStore>,
     plan: sag2agent_core::application::query::QueryPlan,
-) -> Result<RetrievalExecution, ErrorData> {
+) -> Result<sag2agent_core::domain::retrieval::QueryResponse, ErrorData> {
     tokio::task::spawn_blocking(move || {
         let retriever = Bm25Retriever::new(store.as_ref(), Bm25Config::default());
-        match retriever.retrieve(&plan.snapshot_id, &plan.query, plan.limit) {
-            Ok(hits) => Ok(RetrievalExecution::bm25(hits)),
-            Err(RetrievalError::InvalidQuery) => Ok(RetrievalExecution {
+        let clock = SystemClock;
+        let ids = UuidIdGenerator;
+        let use_case = QueryDocs::new(store.as_ref(), &retriever, &clock, &ids);
+        let execution = match retriever.retrieve(&plan.snapshot_id, &plan.query, plan.limit) {
+            Ok(hits) => RetrievalExecution::bm25(hits),
+            Err(RetrievalError::InvalidQuery) => RetrievalExecution {
                 message: Some("query contains no searchable terms".to_string()),
                 ..RetrievalExecution::bm25(Vec::new())
-            }),
-            Err(error) => Err(retrieval_error(&error)),
-        }
+            },
+            Err(error) => return Err(retrieval_error(&error)),
+        };
+        use_case
+            .complete(plan, execution)
+            .map_err(|error| query_error(&error))
     })
     .await
-    .map_err(|error| ErrorData::internal_error(format!("BM25 task failed: {error}"), None))?
+    .map_err(|error| ErrorData::internal_error(format!("BM25 query task failed: {error}"), None))?
 }
 
 fn retrieval_error(error: &RetrievalError) -> ErrorData {

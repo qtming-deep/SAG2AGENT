@@ -18,41 +18,50 @@ impl SearchIndex for SqliteStore {
         let (heading_weight, title_weight, body_weight) = validated_weights(request.weights)?;
         let limit =
             i64::try_from(request.limit).map_err(|_| integrity("search limit out of range"))?;
+        // LIMIT 边界和最终输出都按稳定分块 ID 打破平局，避免插入顺序改变证据。
         let sql = format!(
-            "SELECT c.id, c.document_id, c.heading_path, c.section_title, c.content,
-                    d.source_url, bm25(chunks_fts, {heading_weight:.6}, {title_weight:.6}, {body_weight:.6}) AS rank_score
-             FROM chunks_fts
-             JOIN chunks c ON c.rowid = chunks_fts.rowid
+            "WITH ranked AS (
+                 SELECT c.rowid AS chunk_rowid,
+                        bm25(chunks_fts, {heading_weight:.6}, {title_weight:.6}, {body_weight:.6}) AS rank_score
+                 FROM chunks_fts
+                 JOIN chunks c ON c.rowid = chunks_fts.rowid
+                 JOIN snapshot_documents sd ON sd.document_id = c.document_id
+                 WHERE chunks_fts MATCH ?1 AND sd.snapshot_id = ?2
+                 ORDER BY rank_score ASC, c.id ASC
+                 LIMIT ?3
+             )
+             SELECT c.id, c.document_id, c.heading_path, c.section_title, c.content,
+                    d.source_url, ranked.rank_score
+             FROM ranked
+             JOIN chunks c ON c.rowid = ranked.chunk_rowid
              JOIN documents d ON d.id = c.document_id
-             JOIN snapshot_documents sd ON sd.document_id = c.document_id
-             WHERE chunks_fts MATCH ?1 AND sd.snapshot_id = ?2
-             ORDER BY rank_score ASC, c.id ASC
-             LIMIT ?3"
+             ORDER BY ranked.rank_score ASC, c.id ASC"
         );
-        let connection = self.connect()?;
-        let mut statement = connection
-            .prepare(&sql)
-            .map_err(|error| map_sqlite(&error))?;
-        let rows = statement
-            .query_map(
-                params![&request.match_expression, &request.snapshot_id, limit],
-                |row| {
-                    let rank_score: f64 = row.get(6)?;
-                    Ok(SearchHit {
-                        chunk_id: row.get(0)?,
-                        document_id: row.get(1)?,
-                        snapshot_id: request.snapshot_id.clone(),
-                        heading_path: row.get(2)?,
-                        section_title: row.get(3)?,
-                        content: row.get(4)?,
-                        source_url: row.get(5)?,
-                        score: -rank_score,
-                    })
-                },
-            )
-            .map_err(|error| map_sqlite(&error))?;
-        rows.collect::<Result<Vec<_>, _>>()
-            .map_err(|error| map_sqlite(&error))
+        self.with_read_connection(|connection| {
+            let mut statement = connection
+                .prepare(&sql)
+                .map_err(|error| map_sqlite(&error))?;
+            let rows = statement
+                .query_map(
+                    params![&request.match_expression, &request.snapshot_id, limit],
+                    |row| {
+                        let rank_score: f64 = row.get(6)?;
+                        Ok(SearchHit {
+                            chunk_id: row.get(0)?,
+                            document_id: row.get(1)?,
+                            snapshot_id: request.snapshot_id.clone(),
+                            heading_path: row.get(2)?,
+                            section_title: row.get(3)?,
+                            content: row.get(4)?,
+                            source_url: row.get(5)?,
+                            score: -rank_score,
+                        })
+                    },
+                )
+                .map_err(|error| map_sqlite(&error))?;
+            rows.collect::<Result<Vec<_>, _>>()
+                .map_err(|error| map_sqlite(&error))
+        })
     }
 }
 
@@ -74,42 +83,44 @@ impl AsyncSearchIndex for SqliteStore {
         let store = self.clone();
         Box::pin(async move {
             tokio::task::spawn_blocking(move || {
-                let connection = store.connect()?;
-                let document_count: i64 = connection
-                    .query_row(
-                        "SELECT COUNT(*) FROM snapshot_documents sd
+                store.with_read_connection(|connection| {
+                    let document_count: i64 = connection
+                        .query_row(
+                            "SELECT COUNT(*) FROM snapshot_documents sd
                          JOIN chunks c ON c.document_id = sd.document_id
                          WHERE sd.snapshot_id = ?1",
-                        params![&snapshot_id],
-                        |row| row.get(0),
-                    )
-                    .map_err(|error| map_sqlite(&error))?;
-                let mut statement = connection
-                    .prepare(
-                        "SELECT COUNT(DISTINCT c.rowid)
+                            params![&snapshot_id],
+                            |row| row.get(0),
+                        )
+                        .map_err(|error| map_sqlite(&error))?;
+                    let mut statement = connection
+                        .prepare(
+                            "SELECT COUNT(DISTINCT c.rowid)
                          FROM chunks_body_fts
                          JOIN chunks c ON c.rowid = chunks_body_fts.rowid
                          JOIN snapshot_documents sd ON sd.document_id = c.document_id
                          WHERE chunks_body_fts MATCH ?1 AND sd.snapshot_id = ?2",
-                    )
-                    .map_err(|error| map_sqlite(&error))?;
-                terms
-                    .into_iter()
-                    .map(|term| {
-                        let escaped = term.replace('"', "\"\"");
-                        let expression = format!("\"{escaped}\"");
-                        let document_frequency: i64 = statement
-                            .query_row(params![expression, &snapshot_id], |row| row.get(0))
-                            .map_err(|error| map_sqlite(&error))?;
-                        Ok(TermStatistics {
-                            term,
-                            document_frequency: usize::try_from(document_frequency)
-                                .map_err(|_| integrity("term document frequency out of range"))?,
-                            document_count: usize::try_from(document_count)
-                                .map_err(|_| integrity("document count out of range"))?,
+                        )
+                        .map_err(|error| map_sqlite(&error))?;
+                    terms
+                        .into_iter()
+                        .map(|term| {
+                            let escaped = term.replace('"', "\"\"");
+                            let expression = format!("\"{escaped}\"");
+                            let document_frequency: i64 = statement
+                                .query_row(params![expression, &snapshot_id], |row| row.get(0))
+                                .map_err(|error| map_sqlite(&error))?;
+                            Ok(TermStatistics {
+                                term,
+                                document_frequency: usize::try_from(document_frequency).map_err(
+                                    |_| integrity("term document frequency out of range"),
+                                )?,
+                                document_count: usize::try_from(document_count)
+                                    .map_err(|_| integrity("document count out of range"))?,
+                            })
                         })
-                    })
-                    .collect()
+                        .collect()
+                })
             })
             .await
             .map_err(|error| {
@@ -125,43 +136,44 @@ impl AsyncSearchIndex for SqliteStore {
         let store = self.clone();
         Box::pin(async move {
             tokio::task::spawn_blocking(move || {
-                let connection = store.connect()?;
-                let document_count: i64 = connection
-                    .query_row(
-                        "SELECT COUNT(*) FROM snapshot_documents sd
+                store.with_read_connection(|connection| {
+                    let document_count: i64 = connection
+                        .query_row(
+                            "SELECT COUNT(*) FROM snapshot_documents sd
                          JOIN chunks c ON c.document_id = sd.document_id
                          WHERE sd.snapshot_id = ?1",
-                        params![&snapshot_id],
-                        |row| row.get(0),
-                    )
-                    .map_err(|error| map_sqlite(&error))?;
-                let mut statement = connection
-                    .prepare(
-                        "SELECT ct.title_text, COUNT(DISTINCT c.rowid)
+                            params![&snapshot_id],
+                            |row| row.get(0),
+                        )
+                        .map_err(|error| map_sqlite(&error))?;
+                    let mut statement = connection
+                        .prepare(
+                            "SELECT ct.title_text, COUNT(DISTINCT c.rowid)
                          FROM corpus_titles_fts ct
                          JOIN chunks c ON c.rowid = ct.chunk_rowid
                          JOIN snapshot_documents sd ON sd.document_id = c.document_id
                          WHERE sd.snapshot_id = ?1
                          GROUP BY ct.title_text",
-                    )
-                    .map_err(|error| map_sqlite(&error))?;
-                let rows = statement
-                    .query_map(params![&snapshot_id], |row| {
-                        Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+                        )
+                        .map_err(|error| map_sqlite(&error))?;
+                    let rows = statement
+                        .query_map(params![&snapshot_id], |row| {
+                            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+                        })
+                        .map_err(|error| map_sqlite(&error))?;
+                    rows.map(|row| {
+                        let (title, frequency) = row.map_err(|error| map_sqlite(&error))?;
+                        Ok(CorpusTitle {
+                            title,
+                            document_frequency: usize::try_from(frequency).map_err(|_| {
+                                integrity("corpus title document frequency out of range")
+                            })?,
+                            document_count: usize::try_from(document_count)
+                                .map_err(|_| integrity("document count out of range"))?,
+                        })
                     })
-                    .map_err(|error| map_sqlite(&error))?;
-                rows.map(|row| {
-                    let (title, frequency) = row.map_err(|error| map_sqlite(&error))?;
-                    Ok(CorpusTitle {
-                        title,
-                        document_frequency: usize::try_from(frequency).map_err(|_| {
-                            integrity("corpus title document frequency out of range")
-                        })?,
-                        document_count: usize::try_from(document_count)
-                            .map_err(|_| integrity("document count out of range"))?,
-                    })
+                    .collect()
                 })
-                .collect()
             })
             .await
             .map_err(|error| StoreError::Sqlite(format!("corpus title worker failed: {error}")))?
